@@ -1,0 +1,483 @@
+@font-face {
+  font-family: Inter;
+  src: url("assets/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --orange: #ff8247;
+  --light: #f8f7f3;
+  --text: #b6b6b5;
+  --line: #ffffff26;
+  --serif: Georgia, "Times New Roman", serif;
+  --header: clamp(78px, 10svh, 108px);
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  background: #121212;
+  color: var(--light);
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, figure, ol, blockquote { margin: 0 }
+body {
+  background: radial-gradient(ellipse 54% 620px at 73% min(42svh, 460px), #393631 0, #201f1e 55%, #12121200 100%);
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(115svh, 1100px);
+  z-index: -1;
+  background: url("assets/grain.svg");
+  opacity: .09;
+  mask-image: linear-gradient(#000, #000 75%, transparent);
+  pointer-events: none;
+}
+html[lang="zh-CN"] .en, html[lang="en"] .zh, .symbols { display: none }
+button, a { -webkit-tap-highlight-color: transparent }
+a { text-decoration: none; color: inherit }
+button { background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer }
+button:disabled { cursor: default; opacity: .4 }
+button:focus-visible, a:focus-visible { outline: 3px solid #418aff; outline-offset: 5px }
+button, .brand, .menu, .actions, .scroll-link, .eyebrow, footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+button, .menu a, footer a, .scroll-link { transition: color .2s, background-color .2s, border-color .2s, transform .25s }
+img { display: block; max-width: 100%; height: auto }
+.icon { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.wrap { width: min(88%, 1312px); margin-inline: auto }
+.mast, footer, .reading-top, .viewer-top, figcaption, .imprint, .cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mast { min-height: var(--header) }
+.brand { font-weight: 670; font-size: 22px; letter-spacing: -.05em; gap: 10px }
+.brand img { width: 1.4em }
+.menu { font-size: 15px; gap: clamp(20px, 2.6vw, 42px) }
+.menu a, .language { min-height: 42px; display: inline-flex; align-items: center }
+.language { gap: 7px; font-size: 14px; font-weight: 520 }
+.language .icon { width: 18px; height: 18px; stroke-width: 1.55 }
+.contact-link {
+  font-size: 15px;
+  line-height: 1.3;
+  padding: 0 19px;
+  min-height: 43px;
+  border-radius: 40px;
+  border: 1px solid #ffffff5c;
+}
+.contact-link .icon { width: 19px; height: 19px }
+
+/* The two books sit on the same desk and open at different lessons. */
+.hero {
+  position: relative;
+  min-height: min(calc(100svh - var(--header)), 850px);
+  display: grid;
+  grid-template-columns: 47% 53%;
+  align-items: center;
+  padding: 52px 0 120px;
+}
+.intro { position: relative; z-index: 2; pointer-events: none }
+.intro > * { pointer-events: auto }
+.eyebrow { gap: 12px; text-transform: uppercase; color: var(--orange); font-size: 13px; font-weight: 630; letter-spacing: .16em }
+.eyebrow i { height: 2px; width: 32px; background: currentColor }
+h1 { font-size: clamp(38px, 4.8vw, 72px); letter-spacing: -.052em; line-height: 1.06; margin: 26px 0 0; font-weight: 580 }
+.names { display: block; white-space: nowrap }
+.names em { font-family: var(--serif); font-weight: 400; color: var(--orange); letter-spacing: -.05em; font-size: .94em }
+h1 > .zh { font-weight: 680; display: block; letter-spacing: -.05em; margin-top: .19em; font-size: 1.05em; line-height: 1.15 }
+h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var(--serif); font-style: italic; letter-spacing: -.055em; font-size: 1.04em }
+.lead { color: var(--text); font-size: clamp(16px, 1.26vw, 19px); line-height: 1.94; margin-top: 28px; max-width: min(26em, 94%); text-wrap: pretty }
+.lead.en { line-height: 1.7 }
+.actions { margin-top: clamp(28px, 4.8svh, 46px); gap: clamp(22px, 2.7vw, 44px) }
+.primary, .secondary { min-height: 54px; font-weight: 560; font-size: 16px; border-radius: 35px; white-space: nowrap }
+.primary { color: #1d120b; background: var(--orange); padding: 0 26px; gap: 24px }
+.primary .icon { width: 21px; height: 21px }
+.secondary { color: #deddd9; gap: 10px }
+.secondary .icon { width: 20px; height: 20px; stroke-width: 2 }
+.scroll-link { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); font-size: 13px; letter-spacing: .025em; color: #b2b1ae; min-height: 40px; white-space: nowrap }
+.scroll-link .icon { transform: rotate(90deg); width: 16px; height: 16px }
+
+.books {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.22;
+  perspective: 1700px;
+  isolation: isolate;
+}
+.volume {
+  display: block;
+  position: absolute;
+  aspect-ratio: .755;
+  width: 46%;
+  text-align: left;
+  container-type: inline-size;
+  transform-style: preserve-3d;
+  transform: rotateX(22deg) rotateY(-9deg) rotateZ(var(--turn));
+  transition: transform .55s cubic-bezier(.25,.75,.2,1);
+}
+.claude {
+  --turn: -14deg;
+  --board: #ff7635;
+  --edge: #ab421b;
+  --tape: #282624;
+  top: 4%;
+  left: 6%;
+}
+.chatgpt {
+  --turn: 12deg;
+  --board: #f7f5ed;
+  --edge: #b5afa4;
+  --tape: #fa6e2c;
+  right: 2%;
+  bottom: 5%;
+}
+.binding, .paper, .cover, .ribbon, .cover::before, .cover::after, .binding::before {
+  position: absolute;
+  display: block;
+  inset: 0;
+}
+.binding {
+  isolation: isolate;
+  color: #131211;
+  border-radius: 2cqw 1cqw 1cqw 2cqw;
+}
+.binding::before {
+  content: "";
+  transform: translate(-.65cqw, 5cqw);
+  border-radius: inherit;
+  background: var(--edge);
+  box-shadow: 0 .7cqw .3cqw #0009, -1.3cqw 3cqw 4cqw #000a, -3cqw 7cqw 12cqw #0008;
+}
+.paper {
+  inset: 2.2cqw .8cqw -4.3cqw 1.8cqw;
+  border-radius: 0 1.8cqw .6cqw 1cqw;
+  transform: skewX(-.6deg);
+  background:
+    linear-gradient(90deg, #3c291f99 0, transparent 16%, #ffffff25 68%, #412f1e47),
+    repeating-linear-gradient(#ddd8cd 0 .3cqw, #aaa79d .34cqw .52cqw, #f6f2e9 .55cqw .84cqw);
+}
+.ribbon {
+  inset: auto 17% -12% auto;
+  width: 7%;
+  height: 15%;
+  background: linear-gradient(95deg, #0002, transparent 55%, #0004), var(--tape);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  transform: rotate(-2deg);
+}
+.cover {
+  padding: 9cqw 8cqw 8cqw 11cqw;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(117deg, #ffffff10, transparent 55%, #14070312), var(--board);
+  overflow: hidden;
+  border-radius: inherit;
+  box-shadow: inset 0 .4cqw .4cqw #ffffff52, inset .2cqw -.45cqw .3cqw #180f0940, 0 .25cqw 0 var(--edge), 0 .8cqw .8cqw #0004;
+}
+.cover::before {
+  content: "";
+  background: linear-gradient(90deg, #0004, #0001 .7%, #fff2 2%, transparent 4.1%, #0001 5.2%, #0003 5.9%, #ffffff26 6.5%, transparent 8%, transparent 99%, #0002);
+}
+.cover::after { content: ""; background: url("assets/grain.svg"); opacity: .56; mix-blend-mode: multiply }
+.cap { font-size: 3.45cqw; letter-spacing: .10em; font-weight: 660; padding-bottom: 4cqw; border-bottom: .36cqw solid #14120ec4 }
+.book-title { font-size: 17.3cqw; font-weight: 680; letter-spacing: -.06em; margin-top: 5cqw; line-height: 1; text-indent: -.035em }
+.claude .book-title { font-family: var(--serif); font-weight: bold; letter-spacing: -.065em; font-size: 22.6cqw; margin-top: 3cqw }
+.book-icon { flex: 1; display: grid; place-items: center; padding-bottom: 3cqw }
+.claude .book-icon img { width: 54cqw; filter: grayscale(1) brightness(1.95) sepia(.12) }
+.chatgpt .book-icon img { width: 45cqw }
+.imprint { padding-top: 4cqw; border-top: .36cqw solid #14120ec4; font-size: 4.65cqw; font-weight: 650; letter-spacing: .12em }
+.imprint .en { letter-spacing: .01em }
+.imprint .icon { stroke-width: 2.1 }
+
+/* Price sheets retain the full portrait format, including the last row. */
+.services {
+  display: grid;
+  align-items: start;
+  grid-template-columns: .86fr 1fr 1fr;
+  gap: 2.4vw;
+  border-top: 1px solid var(--line);
+  padding-block: clamp(70px, 9vw, 132px) clamp(52px, 7vw, 100px);
+}
+.service-intro { padding: 2vw 12% 0 0 }
+h2 { line-height: 1.2; letter-spacing: -.035em; font-size: clamp(28px, 3.3vw, 52px); font-weight: 620 }
+.services h2 { margin: 18px 0 24px }
+.service-intro p { color: var(--text); font-size: 16px; line-height: 1.86 }
+.service-intro .contact-link { margin-block: 26px }
+.service-intro .fine { font-size: 13px; color: #999997; line-height: 1.75 }
+.fine a { text-decoration: underline; text-underline-offset: 3px }
+.poster { display: block; overflow: hidden; position: relative; border-radius: 10px; cursor: zoom-in; transition: transform .35s }
+.poster img { width: 100%; background-color: #fff }
+figcaption { margin-top: 12px; gap: 4px }
+figcaption strong { font-weight: 540; font-size: 18px }
+.enlarge { color: var(--text); font-size: 14px; min-height: 44px }
+.transcript { font-size: 14px; line-height: 1.6; color: var(--text) }
+:lang(zh-CN) .transcript { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+footer { padding-block: 30px; border-top: 1px solid var(--line) }
+footer .brand { font-size: 17px }
+footer > a:last-child { font-size: 14px; color: var(--text); min-height: 44px }
+footer .icon { transform: rotate(-90deg) }
+
+
+/* Native dialogs keep the keyboard and screen reader inside the active view. */
+html:has(dialog[open]) { overflow: hidden; overscroll-behavior: none }
+dialog {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  max-height: 94dvh;
+  max-width: calc(100% - 36px);
+  margin: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: #080807de; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
+dialog[open] { animation: appear .24s ease-out }
+@keyframes appear { from { transform: translateY(12px); opacity: .3 } }
+.close { font-size: 17px; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50% }
+.panel { background: #242422; border-radius: 18px; padding: 36px; border: 1px solid var(--line); width: 456px }
+.panel .close { position: absolute; right: 20px; top: 20px }
+.panel h2 { font-size: 27px; line-height: 1.3 }
+.panel p, .feedback { font-size: 15px; color: #c4c4c1; line-height: 1.8; margin-top: 16px }
+.wechat { display: flex; align-items: center; justify-content: space-between; padding: 20px; background: #161615; border-radius: 12px; margin-block: 24px; color: var(--text); font-size: 14px }
+.wechat strong { font-size: 24px; letter-spacing: .01em; color: var(--light); user-select: all }
+.panel .primary { width: 100%; gap: 10px; min-height: 48px }
+.feedback { margin: 12px 0 0; line-height: 1.4; font-size: 14px }
+.feedback:empty { margin: 0 }
+#contents { width: 540px; padding-bottom: 24px }
+.chapters h3 { display: flex; gap: 9px; align-items: center; color: #eeece6; font-size: 18px; font-weight: 600; letter-spacing: -.035em; margin: 30px 0 9px }
+.chapters img { width: 24px }
+.chapters .openai { filter: invert(1); width: 21px }
+.chapters button {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 50px;
+  border-top: 1px solid #ffffff1c;
+  text-align: left;
+  color: #e6e5e2;
+  font-size: 15px;
+  gap: 16px;
+}
+.chapters small { font-size: 12px; font-variant-numeric: tabular-nums; color: #aaa9a4 }
+.chapters .icon { margin-left: auto }
+.chapters button[aria-current] { color: var(--orange) }
+#viewer { width: min(900px, 100%); overflow: hidden }
+.viewer-top { margin: 0 0 14px }
+.viewer-top h2 { font-size: 19px; font-weight: 550; letter-spacing: -.02em }
+.viewer-top div, .reading-top div { display: flex; gap: 24px }
+#zoom { font-size: 14px }
+.viewer-scroll { max-height: calc(94dvh - 62px); overflow: auto; overscroll-behavior: contain }
+.viewer-scroll:focus-visible { outline: 3px solid #418aff; outline-offset: -3px }
+.viewer-scroll img { margin: auto; width: auto; max-height: calc(94dvh - 62px); cursor: zoom-in }
+.zoomed .viewer-scroll img { max-height: none; max-width: none; width: min(1280px, 200%); cursor: zoom-out }
+
+/* The reading surface reflows into a single long page on narrow screens. */
+#reader {
+  width: min(1180px, 93vw);
+  max-height: 100dvh;
+  overflow: hidden;
+  --gutter: clamp(32px, 3.75vw, 60px);
+  --page-bg: #f6f3eb;
+  --ink: #22211f;
+}
+#reader[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto }
+#reader::backdrop { background: #0d0d0cfa }
+.reading-top { padding: 14px 4px 20px; gap: 12px; font-size: 15px }
+.reading-top .close, .pager button { background: #ffffff06 }
+.reading-top > button { min-height: 44px }
+.reader-scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: #ffffff50 transparent; overscroll-behavior: contain; padding: 2px 5px 12px }
+.reader-scroll.roomy:has(.turn) { overflow: visible }
+.spread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  touch-action: pan-y pinch-zoom;
+  perspective: 3600px;
+  position: relative;
+  isolation: isolate;
+  box-shadow: 0 2px #aba79d, 0 4px #ece9df, 0 6px #aea99f, 0 9px #38332e;
+  border-radius: 6px;
+}
+.page {
+  background: var(--page-bg);
+  position: relative;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(472px, 62svh, 650px);
+  padding: clamp(32px, 5svh, 60px) var(--gutter);
+  font-size: clamp(15px, 1.12vw, 17px);
+  line-height: 1.7;
+  border-radius: 5px 0 0 5px;
+  overflow-wrap: anywhere;
+}
+.practice { border-radius: 0 5px 5px 0; background-color: #fcfaf4 }
+.page::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, #2e231c49, #39291b13 3%, transparent 10%); pointer-events: none }
+.practice::after { transform: scaleX(-1) }
+.section-label { font-size: 14px; display: flex; align-items: center; gap: 10px; font-weight: 600; color: #4e4a44; letter-spacing: .025em }
+.section-label img { height: 22px; width: auto }
+.section-label img.openai { height: 23px }
+.section-label small { font-size: 13px; margin-left: auto; font-weight: 500; color: #726d66; letter-spacing: .04em; font-variant-numeric: tabular-nums }
+.page h2 { font-size: clamp(27px, 2.35vw, 36px); line-height: 1.25; margin: clamp(22px, 3.1svh, 36px) 0 22px; text-wrap: balance }
+.page h2:focus { outline: none }
+.sample { font-size: 14px; margin: -10px 0 20px; align-self: flex-start }
+.page ol { display: grid; gap: 17px; list-style: none; counter-reset: step; padding: 0; margin-bottom: 28px }
+.page li { display: flex; align-items: flex-start; gap: 13px; color: #44413b }
+.page li::before {
+  counter-increment: step;
+  content: counter(step);
+  width: 23px;
+  height: 23px;
+  background-color: #e6e1d6;
+  color: #4b443b;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 580;
+  line-height: 23px;
+  flex-shrink: 0;
+  margin-top: .21em;
+  border-radius: 50%;
+}
+.sample, .open-tool { text-decoration: underline; text-underline-offset: .24em; font-weight: 570; color: #953709 }
+.page-links { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 15px; border-top: 1px solid #26231c29 }
+.page-links a { display: inline-flex; gap: 5px; align-items: center; min-height: 32px; font-size: 14px }
+.page-links .icon { width: 15px; height: 15px }
+.help { color: #655f57 }
+.practice .section-label { color: #973e14 }
+.practice blockquote { font-size: clamp(17px, 1.33vw, 21px); line-height: 1.76; letter-spacing: -.01em; white-space: pre-line; margin: clamp(22px, 3.1svh, 36px) 0 21px; text-wrap: pretty }
+.practice .follow { border-left: 3px solid var(--orange); color: #514b43; padding-left: 16px; margin: 6px 0 28px; font-size: .95em }
+.follow b { font-weight: 630; color: #25221e; display: block; margin-bottom: 3px }
+.copy-group { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 21px; margin-top: auto }
+.copy-prompt { min-height: 46px; gap: 10px; border-radius: 30px; background: #22211e; color: #fff; font-weight: 530; font-size: 15px; padding: 0 21px }
+.copy-follow { font-size: 14px; min-height: 44px; color: #615345; text-decoration: underline; text-underline-offset: 4px }
+.practice .feedback { color: #3a5142 }
+.pager { display: flex; align-items: center; justify-content: center; gap: 26px; padding: 20px 0 24px }
+.pager button { border: 1px solid var(--line); border-radius: 30px; height: 44px; min-width: 110px; padding: 0 17px; font-size: 14px }
+#prev .icon { transform: rotate(180deg) }
+#progress { font: 14px Inter, sans-serif; font-variant-numeric: tabular-nums; color: #e0ded9 }
+.turn { position: absolute; inset: 0 0 0 50%; transform-origin: left center; transform-style: preserve-3d; pointer-events: none; z-index: 2 }
+.under { position: absolute; inset: 0 50% 0 0; z-index: 1; pointer-events: none }
+.under.practice { inset: 0 0 0 50% }
+.turn .page { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden }
+.turn .steps { transform: rotateY(180deg) }
+.turn .page::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg,#34241830,#583f2260); animation: shade .65s ease both }
+@keyframes shade { 0%, 100% { opacity: 0 } 50% { opacity: 1 } }
+
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover { background-color: #ff9b6a; transform: translateY(-2px) }
+  .menu a:hover, .language:hover, .secondary:hover, .scroll-link:hover, footer > a:hover, .enlarge:hover, .chapters button:hover, .reading-top > button:hover, #zoom:hover { color: var(--orange) }
+  .contact-link:hover, .close:hover, .pager button:not(:disabled):hover { background-color: #ffffff15; border-color: #ffffff70 }
+  .volume:hover { transform: translateY(-5%) rotateX(13deg) rotateY(-5deg) rotateZ(calc(var(--turn) * .8)) }
+  .poster:hover { transform: translateY(-5px) }
+  .copy-prompt:hover { background: #46433e }
+  .page a:hover { color: #af4616 }
+}
+@media (max-width: 1100px) {
+  .wrap { width: 90% }
+  .services { grid-template-columns: repeat(2, 1fr); gap: 32px 4% }
+  .service-intro { grid-column: 1/-1; padding: 0; position: relative }
+  .service-intro .contact-link { position: absolute; top: 12px; right: 0; margin: 0 }
+  .service-intro .fine { margin-top: 9px }
+  .services h2 { margin: 12px 0 }
+  .primary { gap: 14px; padding-inline: 22px }
+}
+@media (max-width: 900px) {
+  .hero { min-height: min(calc(100svh - var(--header)), 730px) }
+  .lead { font-size: 15px }
+  .actions { gap: 20px }
+  .primary, .secondary { font-size: 15px; min-height: 48px }
+  .reading-top { padding-block: 10px }
+  .pager { padding: 14px 0 18px }
+  #reader { --gutter: 26px }
+}
+@media (max-width: 760px) {
+  :root { --header: 72px }
+  body { background: radial-gradient(ellipse 86% 355px at 54% 575px, #34302c, transparent) #141414 }
+  .mast { gap: 12px }
+  .brand { font-size: 18px; gap: 7px }
+  .menu { gap: clamp(12px, 4vw, 24px) }
+  .menu, .contact-link, .language { font-size: 13px }
+  .menu .contact-link { min-height: 36px; padding-inline: 14px }
+  .menu .contact-link .icon { display: none }
+  .language { gap: 4px }
+  .language .icon { width: 16px; height: 16px }
+  .hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    align-content: center;
+    min-height: 0;
+    padding: clamp(34px, 6svh, 65px) 0 70px;
+    row-gap: 36px;
+  }
+  .intro { text-align: center }
+  h1 { font-size: clamp(32px, 9.8vw, 60px); margin-top: 17px }
+  .eyebrow { font-size: 12px; gap: 9px }
+  .intro .eyebrow::after { content: ""; height: 2px; width: 24px; background: currentColor }
+  .eyebrow i { width: 24px }
+  .lead { margin: 20px auto 0; max-width: 30em; font-size: clamp(14px, 3.5vw, 16px); line-height: 1.79 }
+  .lead.en { max-width: 26em }
+  .actions { margin-top: 24px; gap: 28px }
+  .books { width: min(97%, 510px); margin-right: 2% }
+  .scroll-link { display: none }
+  .services { padding-block: 60px; grid-template-columns: 1fr; max-width: 540px; gap: 36px }
+  .service-intro p { font-size: 15px }
+  .service-intro .contact-link { top: 22px; min-height: 38px; padding: 0 16px }
+  .service-intro .contact-link .icon { width: 16px }
+  figcaption { margin-top: 6px }
+  .panel { padding: 28px 24px }
+  .panel h2 { font-size: 24px }
+  .panel .close { top: 19px; right: 17px }
+  .chapters h3 { margin-top: 24px }
+  .chapters button { font-size: 14px; min-height: 48px; gap: 13px }
+  #reader { width: 100%; max-width: 100%; --gutter: clamp(23px, 5.6vw, 40px) }
+  .reading-top { padding: 8px 6% }
+  .reader-scroll { padding-inline: 3.6% }
+  .spread { display: block }
+  .page { min-height: 0; padding: 26px var(--gutter); border-radius: 6px 6px 0 0 }
+  .page::after { display: none }
+  .page h2 { font-size: clamp(24px, 5vw, 32px); margin-block: 18px }
+  .page-links { padding-top: 10px; margin-top: 0 }
+  .page ol { gap: 12px; margin-bottom: 20px }
+  .practice { border-top: 1px dashed #cdbfaf; border-radius: 0 0 6px 6px }
+  .practice blockquote { margin-block: 16px; font-size: 16px }
+  .practice .follow { margin-bottom: 22px }
+  .copy-group { gap: 4px 14px }
+  .copy-prompt { padding-inline: 15px; font-size: 14px; gap: 7px }
+  .pager { gap: 18px; padding: 8px 0 max(14px, env(safe-area-inset-bottom)) }
+  .pager button { min-width: 92px; gap: 5px; padding: 0 14px }
+  .under, .turn { display: none }
+  .reader-scroll.roomy:has(.turn) { overflow: auto }
+}
+@media (max-width: 410px) {
+  .brand { font-size: 16px }
+  .menu { gap: 13px }
+  .menu .language .icon { display: none }
+  .menu .contact-link { padding-inline: 11px }
+  .lead { font-size: 14px }
+  .books { width: 100% }
+  .actions { gap: 21px }
+  .service-intro .contact-link { padding-inline: 12px }
+  .service-intro .contact-link .icon { display: none }
+  html[lang=en] .service-intro .contact-link { position: static; margin: 15px 0 6px }
+}
+@media (max-width: 360px) {
+  .wrap { width: 92% }
+  .menu { gap: 10px }
+  .menu, .language, .menu .contact-link { font-size: 12px }
+  .hero { padding-top: 24px }
+  .lead { font-size: 13px }
+  .pager { gap: 12px }
+  .panel { padding-inline: 20px }
+  .chapters button { gap: 8px }
+  .viewer-top h2 { font-size: 16px }
+  .viewer-top div { gap: 12px }
+  .copy-prompt, .copy-follow { font-size: 13px }
+  .copy-prompt { padding-inline: 12px }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  *, *::before, *::after { transition: none !important; animation: none !important }
+}

@@ -41,13 +41,13 @@ a { text-decoration: none; color: inherit }
 button { background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer }
 button:disabled { cursor: default; opacity: .4 }
 button:focus-visible, a:focus-visible { outline: 3px solid #418aff; outline-offset: 5px }
-button, .brand, .menu, .actions, .scroll-link, .eyebrow, footer a {
+button, .brand, .menu, .actions, .eyebrow, footer a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
 }
-button, .menu a, footer a, .scroll-link { transition: color .2s, background-color .2s, border-color .2s, transform .25s }
+button, .menu a, footer a, .price-detail { transition: color .2s, background-color .2s, border-color .2s, transform .25s }
 img { display: block; max-width: 100%; height: auto }
 .icon { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .wrap { width: min(88%, 1312px); margin-inline: auto }
@@ -75,12 +75,18 @@ img { display: block; max-width: 100%; height: auto }
 
 /* The two books sit on the same desk and open at different lessons. */
 .hero {
+  --price-height: clamp(108px, 15svh, 150px);
+  --top: clamp(20px, 3svh, 50px);
+  --gap: clamp(36px, 5.5svh, 62px);
+  --desk: calc(100svh - var(--header) - var(--top) - var(--gap) - var(--price-height));
   position: relative;
-  min-height: min(calc(100svh - var(--header)), 850px);
+  min-height: min(calc(100svh - var(--header)), 940px);
   display: grid;
   grid-template-columns: 47% 53%;
+  grid-template-rows: 1fr auto;
   align-items: center;
-  padding: 52px 0 120px;
+  padding-top: var(--top);
+  row-gap: var(--gap);
 }
 .intro { position: relative; z-index: 2; pointer-events: none }
 .intro > * { pointer-events: auto }
@@ -99,12 +105,12 @@ h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var
 .primary .icon { width: 21px; height: 21px }
 .secondary { color: #deddd9; gap: 10px }
 .secondary .icon { width: 20px; height: 20px; stroke-width: 2 }
-.scroll-link { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); font-size: 13px; letter-spacing: .025em; color: #b2b1ae; min-height: 40px; white-space: nowrap }
-.scroll-link .icon { transform: rotate(90deg); width: 16px; height: 16px }
 
+.desk { display: contents }
 .books {
   position: relative;
-  width: 100%;
+  width: min(100%, max(420px, var(--desk) * 1.22));
+  justify-self: center;
   aspect-ratio: 1.22;
   perspective: 1700px;
   isolation: isolate;
@@ -192,6 +198,51 @@ h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var
 .imprint { padding-top: 4cqw; border-top: .36cqw solid #14120ec4; font-size: 4.65cqw; font-weight: 650; letter-spacing: .12em }
 .imprint .en { letter-spacing: .01em }
 .imprint .icon { stroke-width: 2.1 }
+
+/* One link per guide, with the full set of prices readable before opening it. */
+.prices {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 45fr 55fr;
+  width: 100%;
+  align-items: center;
+  min-height: var(--price-height);
+  border-top: 1px solid var(--line);
+}
+.price-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px min(4.2vw, 68px) 6px 0;
+}
+.price-link + .price-link {
+  border-left: 1px solid var(--line);
+  padding-inline: min(4.2vw, 68px) 0;
+}
+.price-title {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: clamp(18px, 1.5vw, 23px);
+  letter-spacing: -.035em;
+  font-weight: 600;
+}
+.price-link + .price-link img { filter: invert(1) }
+.price-detail {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  letter-spacing: .02em;
+  font-size: 13px;
+  font-weight: 460;
+  color: #bcbab5;
+}
+.price-detail .icon { width: 14px; height: 14px; transition: transform .25s }
+.rate { display: grid; gap: 6px; color: #bcbab5; line-height: 1.35; font-size: clamp(13px, 1vw, 15px) }
+.rate strong { white-space: nowrap; color: var(--light); font-size: clamp(19px, 1.6vw, 24px); font-weight: 560; letter-spacing: -.035em }
+.rate small { font-weight: 400; font-size: 13px; letter-spacing: normal; margin-left: 3px; color: #bcbab5 }
 
 /* Price sheets retain the full portrait format, including the last row. */
 .services {
@@ -282,9 +333,75 @@ dialog[open] { animation: appear .24s ease-out }
   --gutter: clamp(32px, 3.75vw, 60px);
   --page-bg: #f6f3eb;
   --ink: #22211f;
+  --page-edge: 0 2px #aba79d, 0 4px #ece9df, 0 6px #aea99f, 0 9px #38332e;
 }
-#reader[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto }
-#reader::backdrop { background: #0d0d0cfa }
+#reader[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: none }
+#reader::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none }
+.reader-shade {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #28241f, #0e0e0d 78%);
+}
+
+/* An inert copy travels between the actual desk and the live reading surface. */
+.reader-scroll.in-motion { opacity: 0; pointer-events: none }
+.book-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.camera, .moving-book, .cover-front, .inside-cover, .page-block, .cast-shadow, .tint {
+  position: absolute;
+  inset: 0;
+}
+.camera, .moving-book { transform-style: preserve-3d }
+.camera { inset: auto }
+.cover-front, .inside-cover {
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.cover-front { transform-origin: left center; will-change: transform }
+/* Avoid rasterizing the full-size SVG grain on the moving surface. */
+.cover-front .binding::before, .cover-front .cover::after { display: none }
+.inside-cover { left: -100%; right: 100%; transform-origin: right center }
+.page-block { transform: translateZ(-1px) }
+.cover-front .tint { background: linear-gradient(110deg, #fff1, #fff6 48%, #fff0 85%) }
+.inside-cover, .page-block {
+  overflow: hidden;
+  border-radius: 0 5px 5px 0;
+  background: var(--page-bg);
+  box-shadow: var(--page-edge);
+}
+.inside-cover { border-radius: 5px 0 0 5px }
+.facsimile { position: absolute; left: 0; right: 0 }
+.facsimile > .page:only-child { height: 100% }
+.jacket {
+  position: absolute;
+  inset: 0 0 auto;
+  container-type: inline-size;
+  height: var(--cover-height);
+  transform-origin: center top;
+  transform: scaleY(var(--cover-scale));
+}
+.binding-base { transform: translateZ(-2px) scaleY(var(--cover-scale)) }
+.cast-shadow {
+  left: -100%;
+  right: 100%;
+  background: #0009;
+  box-shadow: 0 9px 24px #0009;
+  transform-origin: right center;
+}
+.page-block .tint { background: linear-gradient(to right, #211406be, #27170773 61%, transparent); transform-origin: left }
+.inside-cover .tint { background: linear-gradient(to left, #402b163d, #2a1b0f9e) }
+.endpaper {
+  background: linear-gradient(90deg, transparent 82%, #31180742), var(--board);
+  box-shadow: inset 0 0 0 5px #0001;
+}
 .reading-top { padding: 14px 4px 20px; gap: 12px; font-size: 15px }
 .reading-top .close, .pager button { background: #ffffff06 }
 .reading-top > button { min-height: 44px }
@@ -297,7 +414,7 @@ dialog[open] { animation: appear .24s ease-out }
   perspective: 3600px;
   position: relative;
   isolation: isolate;
-  box-shadow: 0 2px #aba79d, 0 4px #ece9df, 0 6px #aea99f, 0 9px #38332e;
+  box-shadow: var(--page-edge), 0 26px 35px -8px #0006;
   border-radius: 6px;
 }
 .page {
@@ -368,7 +485,8 @@ dialog[open] { animation: appear .24s ease-out }
 
 @media (hover: hover) and (pointer: fine) {
   .primary:hover { background-color: #ff9b6a; transform: translateY(-2px) }
-  .menu a:hover, .language:hover, .secondary:hover, .scroll-link:hover, footer > a:hover, .enlarge:hover, .chapters button:hover, .reading-top > button:hover, #zoom:hover { color: var(--orange) }
+  .menu a:hover, .language:hover, .secondary:hover, .price-link:hover .price-detail, footer > a:hover, .enlarge:hover, .chapters button:hover, .reading-top > button:hover, #zoom:hover { color: var(--orange) }
+  .price-link:hover .price-detail .icon { transform: translate(2px,-2px) }
   .contact-link:hover, .close:hover, .pager button:not(:disabled):hover { background-color: #ffffff15; border-color: #ffffff70 }
   .volume:hover { transform: translateY(-5%) rotateX(13deg) rotateY(-5deg) rotateZ(calc(var(--turn) * .8)) }
   .poster:hover { transform: translateY(-5px) }
@@ -377,12 +495,28 @@ dialog[open] { animation: appear .24s ease-out }
 }
 @media (max-width: 1100px) {
   .wrap { width: 90% }
+  .price-link { padding-right: 2.6vw }
+  .price-link + .price-link { padding-left: 2.6vw }
   .services { grid-template-columns: repeat(2, 1fr); gap: 32px 4% }
   .service-intro { grid-column: 1/-1; padding: 0; position: relative }
   .service-intro .contact-link { position: absolute; top: 12px; right: 0; margin: 0 }
   .service-intro .fine { margin-top: 9px }
   .services h2 { margin: 12px 0 }
   .primary { gap: 14px; padding-inline: 22px }
+}
+@media (max-width: 980px) {
+  .hero { --price-height: 164px }
+  .prices { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; padding-block: 20px }
+  .price-link, .price-link + .price-link { display: grid; gap: 9px; padding-block: 0; align-content: start }
+  .price-link { padding-right: 4vw; justify-content: stretch }
+  .price-link + .price-link { padding-left: 4vw }
+  .price-title { display: flex; margin-bottom: 4px; gap: 8px }
+  .price-detail { margin-left: auto }
+  .price-title img { width: 23px }
+  .price-link + .price-link img { width: 19px }
+  .rate { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 14px }
+  .rate strong { font-size: 16px }
+  .rate small { font-size: 12px }
 }
 @media (max-width: 900px) {
   .hero { min-height: min(calc(100svh - var(--header)), 730px) }
@@ -394,7 +528,7 @@ dialog[open] { animation: appear .24s ease-out }
   #reader { --gutter: 26px }
 }
 @media (max-width: 760px) {
-  :root { --header: 72px }
+  :root { --header: 66px }
   body { background: radial-gradient(ellipse 86% 355px at 54% 575px, #34302c, transparent) #141414 }
   .mast { gap: 12px }
   .brand { font-size: 18px; gap: 7px }
@@ -405,23 +539,33 @@ dialog[open] { animation: appear .24s ease-out }
   .language { gap: 4px }
   .language .icon { width: 16px; height: 16px }
   .hero {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    align-content: center;
-    min-height: 0;
-    padding: clamp(34px, 6svh, 65px) 0 70px;
-    row-gap: 36px;
+    display: flex;
+    flex-direction: column;
+    min-height: min(calc(100svh - var(--header)), 1040px);
+    padding-top: clamp(14px, 2.1svh, 32px);
+    row-gap: clamp(21px, 3.05svh, 38px);
   }
   .intro { text-align: center }
-  h1 { font-size: clamp(32px, 9.8vw, 60px); margin-top: 17px }
+  h1 { font-size: clamp(32px, 9.8vw, 60px); margin-top: 13px }
   .eyebrow { font-size: 12px; gap: 9px }
   .intro .eyebrow::after { content: ""; height: 2px; width: 24px; background: currentColor }
   .eyebrow i { width: 24px }
-  .lead { margin: 20px auto 0; max-width: 30em; font-size: clamp(14px, 3.5vw, 16px); line-height: 1.79 }
+  .lead { margin: 14px auto 0; max-width: 30em; font-size: clamp(14px, 3.5vw, 16px); line-height: 1.79 }
   .lead.en { max-width: 26em }
-  .actions { margin-top: 24px; gap: 28px }
-  .books { width: min(97%, 510px); margin-right: 2% }
-  .scroll-link { display: none }
+  .actions { margin-top: 18px; gap: 28px }
+  /* Fit the desk to the space left by localized text and rates. */
+  .desk {
+    flex: 1 0 0px;
+    width: 100%;
+    min-height: clamp(145px, 43vw, 220px);
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  .books { width: clamp(172px, 122cqh, min(97%, 510px)); margin-right: 2% }
+  .prices { min-height: 0; padding: 20px 0 }
+  .price-link { padding-right: 3vw }
+  .price-link + .price-link { padding-left: 3vw }
   .services { padding-block: 60px; grid-template-columns: 1fr; max-width: 540px; gap: 36px }
   .service-intro p { font-size: 15px }
   .service-intro .contact-link { top: 22px; min-height: 38px; padding: 0 16px }
@@ -451,13 +595,23 @@ dialog[open] { animation: appear .24s ease-out }
   .under, .turn { display: none }
   .reader-scroll.roomy:has(.turn) { overflow: auto }
 }
+@media (max-width: 560px) {
+  .price-link, .price-link + .price-link { gap: 8px }
+  .price-title { font-size: 16px; gap: 7px; margin-bottom: 6px }
+  .price-detail { color: var(--orange) }
+  .price-detail span { display: none }
+  .price-title img { width: 22px }
+  .price-link + .price-link img { width: 18px }
+  .rate { font-size: clamp(12px, 3.35vw, 14px) }
+  .rate strong { font-size: 15px }
+  .rate small { font-size: 12px; margin-left: 1px }
+}
 @media (max-width: 410px) {
   .brand { font-size: 16px }
   .menu { gap: 13px }
   .menu .language .icon { display: none }
   .menu .contact-link { padding-inline: 11px }
   .lead { font-size: 14px }
-  .books { width: 100% }
   .actions { gap: 21px }
   .service-intro .contact-link { padding-inline: 12px }
   .service-intro .contact-link .icon { display: none }
@@ -467,7 +621,8 @@ dialog[open] { animation: appear .24s ease-out }
   .wrap { width: 92% }
   .menu { gap: 10px }
   .menu, .language, .menu .contact-link { font-size: 12px }
-  .hero { padding-top: 24px }
+  .price-link { padding-right: 2.3vw }
+  .price-link + .price-link { padding-left: 2.3vw }
   .lead { font-size: 13px }
   .pager { gap: 12px }
   .panel { padding-inline: 20px }
@@ -476,6 +631,24 @@ dialog[open] { animation: appear .24s ease-out }
   .viewer-top div { gap: 12px }
   .copy-prompt, .copy-follow { font-size: 13px }
   .copy-prompt { padding-inline: 12px }
+}
+@media (max-width: 760px) and (max-height: 734px) {
+  :root { --header: 58px }
+  .intro .eyebrow { display: none }
+  .hero { padding-top: 11px; row-gap: 20px }
+  h1 { margin-top: 0; font-size: min(9.5vw, 39px) }
+  .lead { margin-top: 10px; line-height: 1.6 }
+  .actions { margin-top: 15px }
+  .actions button { min-height: 44px }
+  .prices { padding-block: 15px }
+  .price-link, .price-link + .price-link { gap: 5px }
+}
+@media (max-width: 760px) and (max-height: 625px) {
+  :root { --header: 52px }
+  .hero { padding-top: 6px; row-gap: 16px }
+  .actions { margin-top: 10px }
+  .lead { margin-top: 8px; line-height: 1.45 }
+  .prices { padding-block: 12px }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }

@@ -9,6 +9,10 @@
   const large = $("#large");
   const narrow = matchMedia("(max-width: 760px)");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  // Reserve only a visible desktop scrollbar so opening a modal never shifts the books.
+  if (innerWidth > document.documentElement.clientWidth) {
+    document.documentElement.style.scrollbarGutter = "stable";
+  }
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
   const number = n => String(n).padStart(2, "0");
   const tools = {
@@ -18,6 +22,8 @@
 
   let current = 0;
   let lang = "zh";
+  let deskBook;
+  let motion;
   const translate = (zh, en) => lang === "zh" ? zh : en;
   const mark = product => `<img class="${tools[product].logo}" src="assets/${tools[product].logo}.svg" alt="">`;
 
@@ -40,6 +46,7 @@
   }
 
   function openContents() {
+    motion?.finish();
     $(".chapters").innerHTML = Object.keys(tools).map(product => {
       const rows = lessons.map((lesson, index) => {
         if (lesson.product !== product) return "";
@@ -55,6 +62,7 @@
   }
 
   function renderLesson(direction = 0) {
+    motion?.finish();
     const lesson = lessons[current];
     const { product, help } = lesson;
     const { title, steps, prompt, follow, sample } = lesson[lang];
@@ -116,18 +124,208 @@
     leaf.className = "turn";
     leaf.append(forward ? oldRight : newRight.cloneNode(true), forward ? newLeft.cloneNode(true) : oldLeft);
     spread.append(under, leaf);
-    const motion = leaf.animate(
-      [{ transform: "rotateY(0)" }, { transform: "rotateY(-180deg)" }],
-      { duration: 650, easing: "cubic-bezier(.42,.02,.2,1)", direction: forward ? "normal" : "reverse", fill: "both" }
-    );
-    motion.onfinish = () => { leaf.remove(); under.remove(); };
+    const timing = {
+      duration: 650, easing: "cubic-bezier(.42,.02,.2,1)",
+      direction: forward ? "normal" : "reverse", fill: "both"
+    };
+    const turn = leaf.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(-180deg)" }], timing);
+    leaf.lastElementChild.animate([
+      { opacity: 0, easing: "step-end" }, { opacity: 1, offset: .5 }, { opacity: 1 }
+    ], timing);
+    turn.onfinish = () => { leaf.remove(); under.remove(); };
+  }
+
+  // Capture the resting transform before showModal() releases :hover.
+  function bookPose() {
+    if (reduceMotion.matches || !deskBook || !deskBook.animate) return;
+    const desk = deskBook.parentElement.getBoundingClientRect();
+    const style = getComputedStyle(deskBook);
+    const width = parseFloat(style.width);
+    const height = parseFloat(style.height);
+    const x = desk.left + parseFloat(style.left) + width / 2;
+    const y = desk.top + parseFloat(style.top) + height / 2;
+    if (y < -height / 2 || y > innerHeight + height / 2 || !width || !height) return;
+    return {
+      x, y, width, height, turn: style.transform,
+      eyeX: desk.left + desk.width / 2, eyeY: desk.top + desk.height / 2,
+      depth: getComputedStyle(deskBook.parentElement).perspective
+    };
+  }
+
+  function flyBook(pose, closing = false) {
+    if (!pose) {
+      if (closing) reader.close();
+      return;
+    }
+    const scroller = $(".reader-scroll");
+    const frame = scroller.getBoundingClientRect();
+    const sheet = spread.getBoundingClientRect();
+    const single = getComputedStyle(spread).display === "block";
+    const w = single ? sheet.width : sheet.width / 2;
+    const left = sheet.right - w;
+    const top = Math.max(sheet.top, frame.top);
+    const h = Math.min(sheet.bottom, frame.bottom) - top;
+    if (w < 1 || h < 1) {
+      if (closing) reader.close();
+      return;
+    }
+    const flight = document.createElement("div");
+    flight.className = "book-flight";
+    flight.inert = true;
+    flight.setAttribute("aria-hidden", "true");
+    flight.innerHTML = `
+      <div class="camera">
+        <div class="moving-book">
+          <div class="cast-shadow"></div>
+          <div class="jacket binding-base"></div>
+          <div class="page-block"><div class="tint"></div></div>
+          <div class="inside-cover"><div class="tint"></div></div>
+          <div class="cover-front"><div class="jacket"></div><div class="tint"></div></div>
+        </div>
+      </div>`;
+    const find = selector => flight.querySelector(selector);
+    const camera = find(".camera");
+    Object.assign(camera.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` });
+    // The cover's lettering is sized in container units. Keep its original ratio
+    // independently of the aspect ratio of the open pages.
+    const coverHeight = w * pose.height / pose.width;
+    flight.style.setProperty("--cover-height", `${coverHeight}px`);
+    flight.style.setProperty("--cover-scale", h / coverHeight);
+    flight.classList.add(deskBook.classList.contains("claude") ? "claude" : "chatgpt");
+    const binding = deskBook.querySelector(".binding").cloneNode(true);
+    const cover = binding.cloneNode(false);
+    cover.append(binding.querySelector(".cover"));
+    find(".binding-base").append(binding);
+    find(".cover-front .jacket").append(cover);
+
+    // Use the visible part of the lesson, even when closing a scrolled page.
+    function print(face, pages) {
+      const copy = document.createElement("div");
+      copy.className = "facsimile";
+      copy.style.top = `${sheet.top - top}px`;
+      copy.style.height = `${sheet.height}px`;
+      copy.append(...pages.map(page => page.cloneNode(true)));
+      find(face).prepend(copy);
+    }
+    const [steps, practice] = spread.children;
+    print(".page-block", single ? [steps, practice] : [practice]);
+    if (single) find(".inside-cover").classList.add("endpaper");
+    else print(".inside-cover", [steps]);
+    reader.append(flight);
+    scroller.classList.add("in-motion");
+
+    const tracks = [];
+    const duration = closing ? 610 : 900;
+    function track(node, frames, easing = "linear") {
+      const animation = node.animate(frames, {
+        duration, easing, fill: "both", direction: closing ? "reverse" : "normal"
+      });
+      tracks.push(animation);
+      return animation;
+    }
+
+    // Move the perspective origin from the desk to the book's spine. All
+    // transforms share one timeline, so the hinge stays attached during zoom.
+    const cx = left + w / 2;
+    const cy = top + h / 2;
+    function view(x, y, eyeX, eyeY, depth, turn) {
+      return `translate3d(${eyeX - cx}px,${eyeY - cy}px,0) perspective(${depth})
+        translate3d(${x - eyeX}px,${y - eyeY}px,0) ${turn}`;
+    }
+    const cameraMove = track(camera, [
+      { transform: view(pose.x, pose.y, pose.eyeX, pose.eyeY, pose.depth, pose.turn) },
+      { transform: view(cx, cy, single ? cx : left, cy, "2050px", "matrix(1,0,0,1,0,0)") }
+    ], "cubic-bezier(.35,.02,.21,1)");
+    const sx = pose.width / w;
+    const sy = pose.height / h;
+    const lift = Math.min(1.25, 1 / sx, 1 / sy);
+    track(find(".moving-book"), [
+      { transform: `scale3d(${sx},${sy},${sx})`, easing: "cubic-bezier(.35,.02,.68,.55)" },
+      { transform: `scale3d(${sx * lift},${sy * lift},${sx * lift})`, offset: .34, easing: "cubic-bezier(.23,.36,.2,1)" },
+      { transform: "scale3d(1,1,1)" }
+    ]);
+    function hinge(selector, angle) {
+      const start = `rotateY(${angle}deg)`;
+      const end = `rotateY(${angle - 180}deg)`;
+      track(find(selector), [
+        { transform: start },
+        { transform: start, offset: .07, easing: "cubic-bezier(.4,.03,.22,1)" },
+        { transform: end, offset: .84 },
+        { transform: end }
+      ]);
+    }
+    hinge(".cover-front", 0);
+    hinge(".inside-cover", 180);
+    // Software renderers can draw both sides of a 3D face. Retire the
+    // outside just as the cover crosses the vertical.
+    track(find(".cover-front"), [
+      { opacity: 1, easing: "step-end" }, { opacity: 0, offset: .348 }, { opacity: 0 }
+    ]);
+    // Keep the two volumes in their original stacking order during pickup.
+    track(deskBook, [{ opacity: 1 }, { opacity: 1, offset: .035 }, { opacity: 0, offset: .09 }, { opacity: 0 }]);
+    track(flight, [
+      { opacity: 0 }, { opacity: 1, offset: .07 },
+      { opacity: 1, offset: .945 }, { opacity: 0 }
+    ]);
+    track(scroller, [{ opacity: 0 }, { opacity: 0, offset: .9 }, { opacity: 1, offset: .945 }, { opacity: 1 }]);
+    track(find(".binding-base"), [{ opacity: 1 }, { opacity: 1, offset: .25 }, { opacity: 0, offset: .8 }, { opacity: 0 }]);
+    track(find(".page-block"), [{ opacity: 0 }, { opacity: 1, offset: .11 }, { opacity: 1 }]);
+    track(find(".page-block .tint"), [
+      { opacity: 1, transform: "scaleX(1)" },
+      { opacity: .7, transform: "scaleX(1)", offset: .24 },
+      { opacity: 0, transform: "scaleX(.08)", offset: .63 },
+      { opacity: 0, transform: "scaleX(.08)" }
+    ]);
+    track(find(".cover-front .tint"), [{ opacity: 0 }, { opacity: 1, offset: .32 }, { opacity: 1 }]);
+    track(find(".inside-cover .tint"), [{ opacity: 1 }, { opacity: 1, offset: .34 }, { opacity: 0, offset: .8 }, { opacity: 0 }]);
+    track(find(".cast-shadow"), [
+      { opacity: 0, transform: "scaleX(0) skewY(-11deg)" },
+      { opacity: 0, transform: "scaleX(0) skewY(-11deg)", offset: .25 },
+      { opacity: .9, transform: "scaleX(.92) skewY(-7deg)", offset: .48 },
+      { opacity: 0, transform: "scaleX(1) skewY(0deg)", offset: .86 },
+      { opacity: 0, transform: "scaleX(1) skewY(0deg)" }
+    ]);
+    if (single) track(find(".endpaper"), [{ opacity: 1 }, { opacity: 1, offset: .64 }, { opacity: 0, offset: .92 }, { opacity: 0 }]);
+    track($(".reader-shade"), [{ opacity: 0 }, { opacity: 1, offset: .8 }, { opacity: 1 }], "cubic-bezier(.24,.28,.24,1)");
+    for (const bar of [$(".reading-top"), $(".pager")]) {
+      track(bar, [{ opacity: 0 }, { opacity: 0, offset: .69 }, { opacity: 1 }]);
+    }
+
+    function finish() {
+      cameraMove.onfinish = null;
+      tracks.forEach(animation => animation.cancel());
+      flight.remove();
+      scroller.classList.remove("in-motion");
+      motion = null;
+      if (closing) reader.close();
+    }
+    cameraMove.onfinish = finish;
+    motion = {
+      finish,
+      close() {
+        if (closing) return;
+        closing = true;
+        tracks.forEach(animation => { animation.playbackRate = -1.5; });
+      }
+    };
+  }
+
+  function closeReader() {
+    if (motion) motion.close();
+    else flyBook(bookPose(), true);
   }
 
   function openLesson(index) {
     contents.close();
     current = index;
+    const opening = !reader.open;
+    if (opening) deskBook = $(`.volume.${lessons[index].product.toLowerCase()}`);
+    const pose = opening && bookPose();
     renderLesson();
-    if (!reader.open) reader.showModal();
+    if (opening) {
+      reader.showModal();
+      flyBook(pose);
+    }
     $(".steps h2").focus({ preventScroll: true });
   }
 
@@ -183,7 +381,20 @@
   $("#large").addEventListener("click", toggleZoom);
   $("#zoom").addEventListener("click", toggleZoom);
   $("#prev").addEventListener("click", () => move(-1));
-  $("#next").addEventListener("click", () => current === lessons.length - 1 ? reader.close() : move(1));
+  $("#next").addEventListener("click", () => current === lessons.length - 1 ? closeReader() : move(1));
+
+  window.addEventListener("resize", () => motion?.finish());
+  reduceMotion.addEventListener("change", () => motion?.finish());
+  reader.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeReader();
+  });
+  reader.addEventListener("close", () => { if (!reader.open) motion?.finish(); });
+
+  function dismiss(dialog) {
+    if (dialog === reader) closeReader();
+    else dialog.close();
+  }
 
   document.addEventListener("click", event => {
     const el = event.target.closest("button, a");
@@ -191,15 +402,18 @@
     if (el.hasAttribute("data-language")) setLanguage(translate("en", "zh"));
     if (el.hasAttribute("data-lesson")) openLesson(Number(el.dataset.lesson));
     if (el.hasAttribute("data-index")) openContents();
-    if (el.hasAttribute("data-close")) el.closest("dialog").close();
+    if (el.hasAttribute("data-close")) dismiss(el.closest("dialog"));
     if (el.hasAttribute("data-contact")) {
       $("#contact .feedback").textContent = "";
       $("#contact").showModal();
     }
     if (el.hasAttribute("data-copy")) copy(el);
-    if (el.matches(".poster, .enlarge") && !event.metaKey && !event.ctrlKey) {
+    if (el.matches(".poster, .enlarge, [data-price]") && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
-      openPoster(el.closest("figure").querySelector(".poster"));
+      const sheet = el.dataset.price
+        ? $(`.poster[data-poster="${el.dataset.price}"]`)
+        : el.closest("figure").querySelector(".poster");
+      openPoster(sheet);
     }
   });
 
@@ -207,7 +421,7 @@
     dialog.addEventListener("click", event => {
       if (event.target !== dialog) return;
       const { left, right, top, bottom } = dialog.getBoundingClientRect();
-      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dismiss(dialog);
     });
   });
 
@@ -231,10 +445,10 @@
   });
 
   let start;
-  spread.addEventListener("touchstart", event => {
+  reader.addEventListener("touchstart", event => {
     start = event.touches.length === 1 ? event.touches[0] : null;
   }, { passive: true });
-  spread.addEventListener("touchend", event => {
+  reader.addEventListener("touchend", event => {
     if (!start || event.touches.length || !getSelection().isCollapsed) return;
     const { clientX, clientY } = event.changedTouches[0];
     const dx = start.clientX - clientX;

@@ -8,9 +8,9 @@
   <meta name="description" content="跟着 6 节双语实操课学习 Claude 和 ChatGPT。练习读文档、改邮件、制作互动卡片、整理会议记录、分析表格和联网查证。附可复制的提示词和一对一服务价目表。">
   <link rel="icon" href="assets/studio.svg" type="image/svg+xml">
   <link rel="preload" href="assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=91edc4fa">
   <script src="lessons.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2f233477" defer></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -50,34 +50,63 @@
         </div>
       </div>
 
-      <div class="books">
-        <button class="volume claude" data-lesson="0" aria-label="翻开 Claude 使用指南" data-label="Open the Claude guide">
-          <span class="binding">
-            <span class="ribbon"></span>
-            <span class="paper"></span>
-            <span class="cover">
-              <span class="cap"><span>AI STUDIO</span><span>VOL. 01</span></span>
-              <span class="book-title">Claude</span>
-              <span class="book-icon"><img src="assets/claude.svg" alt="" width="350" height="225"></span>
-              <span class="imprint"><span class="zh">使用指南</span><span class="en">Field guide</span><svg class="icon"><use href="#up-right"/></svg></span>
+      <div class="desk">
+        <div class="books">
+          <button class="volume claude" data-lesson="0" aria-haspopup="dialog" aria-label="翻开 Claude 使用指南" data-label="Open the Claude guide">
+            <span class="binding">
+              <span class="ribbon"></span>
+              <span class="paper"></span>
+              <span class="cover">
+                <span class="cap"><span>AI STUDIO</span><span>VOL. 01</span></span>
+                <span class="book-title">Claude</span>
+                <span class="book-icon"><img src="assets/claude.svg" alt="" width="350" height="225"></span>
+                <span class="imprint"><span class="zh">使用指南</span><span class="en">Field guide</span><svg class="icon"><use href="#up-right"/></svg></span>
+              </span>
             </span>
-          </span>
-        </button>
-        <button class="volume chatgpt" data-lesson="3" aria-label="翻开 ChatGPT 使用指南" data-label="Open the ChatGPT guide">
-          <span class="binding">
-            <span class="ribbon"></span>
-            <span class="paper"></span>
-            <span class="cover">
-              <span class="cap"><span>AI STUDIO</span><span>VOL. 02</span></span>
-              <span class="book-title">ChatGPT</span>
-              <span class="book-icon"><img src="assets/openai.svg" alt="" width="24" height="24"></span>
-              <span class="imprint"><span class="zh">使用指南</span><span class="en">Field guide</span><svg class="icon"><use href="#up-right"/></svg></span>
+          </button>
+          <button class="volume chatgpt" data-lesson="3" aria-haspopup="dialog" aria-label="翻开 ChatGPT 使用指南" data-label="Open the ChatGPT guide">
+            <span class="binding">
+              <span class="ribbon"></span>
+              <span class="paper"></span>
+              <span class="cover">
+                <span class="cap"><span>AI STUDIO</span><span>VOL. 02</span></span>
+                <span class="book-title">ChatGPT</span>
+                <span class="book-icon"><img src="assets/openai.svg" alt="" width="24" height="24"></span>
+                <span class="imprint"><span class="zh">使用指南</span><span class="en">Field guide</span><svg class="icon"><use href="#up-right"/></svg></span>
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+        </div>
       </div>
 
-      <a href="#services" class="scroll-link"><svg class="icon"><use href="#arrow"/></svg><span class="zh">查看服务价目</span><span class="en">View service pricing</span></a>
+      <div role="group" class="prices" aria-label="AI Studio 一对一服务价目" data-label="AI Studio service prices">
+        <a href="assets/claude-service.svg" class="price-link" data-price="Claude" aria-haspopup="dialog">
+          <span class="price-title">
+            <img src="assets/claude.svg" width="28" height="18" alt="">Claude
+            <span class="price-detail"><span class="zh">服务价目</span><span class="en">Pricing</span><svg class="icon"><use href="#up-right"/></svg></span>
+          </span>
+          <span class="rate">
+            <span class="zh">环境远程搭建</span><span class="en">Remote setup</span>
+            <strong>¥130<small class="zh">/次</small><small class="en"> once</small></strong>
+          </span>
+          <span class="rate">
+            <span class="zh">美国住宅家宽</span><span class="en">US home internet</span>
+            <strong>¥128<small class="zh">/月</small><small class="en">/mo</small></strong>
+          </span>
+        </a>
+        <a href="assets/chatgpt-service.svg" class="price-link" data-price="ChatGPT" aria-haspopup="dialog">
+          <span class="price-title">
+            <img src="assets/openai.svg" width="23" height="23" alt="">ChatGPT
+            <span class="price-detail"><span class="zh">服务价目</span><span class="en">Pricing</span><svg class="icon"><use href="#up-right"/></svg></span>
+          </span>
+          <span class="rate">
+            <span class="zh">Plus 成品号</span><span class="en">Plus account</span>
+            <strong>¥108<small class="zh">/月</small><small class="en">/mo</small></strong>
+          </span>
+          <span class="rate">PLUS<strong>¥131<small class="zh">/月</small><small class="en">/mo</small></strong></span>
+          <span class="rate">Pro 5x<strong>¥667<small class="zh">/月</small><small class="en">/mo</small></strong></span>
+        </a>
+      </div>
     </section>
 
     <section class="wrap services" id="services" aria-labelledby="service-title">
@@ -119,6 +148,7 @@
   </dialog>
 
   <dialog id="reader" aria-label="使用指南" data-label="Field guide">
+    <div class="reader-shade" aria-hidden="true"></div>
     <div class="reading-top">
       <button data-index><svg class="icon"><use href="#list"/></svg><span class="zh">课程目录</span><span class="en">Contents</span></button>
       <div>

@@ -207,6 +207,8 @@ label{display:block;font-size:14px;margin:14px 0 6px;color:#555}
 input,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:6px;border:1px solid #0000002e;background:#fff;color:#111}
 .send{margin-top:18px;min-height:44px;padding:0 22px;border-radius:6px;border:0;background:#111;color:#fff;font-weight:600}
 #ok{margin-top:12px;color:#0d7a5f;font-weight:600;min-height:1.5em}
+.wx{display:flex;align-items:baseline;gap:14px;margin:18px 0 4px;padding:16px 18px;border-radius:8px;background:#fff;border:1px solid #0000001f}
+.wxl{font-size:14px;color:#666}.wx b{font-size:30px;letter-spacing:.02em;user-select:all}
 .note{font-size:13px;color:#777}
 
 @media(max-width:720px){
@@ -234,15 +236,13 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-r
 
 <div class="ov" id="contact" role="dialog" aria-modal="true" aria-label="Contact">
  <button class="x" data-close aria-label="Close">×</button>
- <form class="sheet" id="form">
+ <div class="sheet">
   <h2><span class="en">Get in Touch</span><span class="zh">联系我们</span></h2>
-  <p><span class="en">Share your idea and we'll reply soon.</span><span class="zh">留下你的想法，我们会尽快回复。</span></p>
-  <label for="nm"><span class="en">Your name</span><span class="zh">你的名字</span></label><input id="nm" required>
-  <label for="em"><span class="en">WeChat or email</span><span class="zh">联系方式</span></label><input id="em" required>
-  <label for="msg"><span class="en">What would you like to learn?</span><span class="zh">想了解什么</span></label><textarea id="msg" rows="4"></textarea>
-  <button class="send" type="submit"><span class="en">Send</span><span class="zh">发送</span></button>
+  <p><span class="en">Add us on WeChat to ask about courses or one-on-one help.</span><span class="zh">添加微信，咨询课程或一对一辅导。</span></p>
+  <div class="wx"><span class="wxl"><span class="en">WeChat ID</span><span class="zh">微信号</span></span><b id="wxid">hi001ai</b></div>
+  <button class="send" id="copy" type="button"><span class="en">Copy WeChat ID</span><span class="zh">复制微信号</span></button>
   <div id="ok" role="status"></div>
- </form>
+ </div>
 </div>
 
 <script>
@@ -337,7 +337,7 @@ function step(dir){
 function go(t){t=Math.max(0,Math.min(N,t));if(t===s)return;const d=t>s?1:-1;const tick=()=>{step(d);if(s!==t)setTimeout(tick,200)};tick()}
 function openBook(){if(body.classList.contains("open"))return;body.classList.add("open");setTimeout(()=>{if(s===0)step(1)},900)}
 function shut(){const wait=s?(s-1)*200+1150:0;go(0);setTimeout(()=>body.classList.remove("open"),wait)}
-function setLang(l){document.documentElement.lang=l;$("#em").placeholder=l==="en"?"WeChat / Email":"微信 / 邮箱";try{localStorage.setItem("lang",l)}catch(e){}render()}
+function setLang(l){document.documentElement.lang=l;try{localStorage.setItem("lang",l)}catch(e){}render()}
 $("#lang").addEventListener("click",()=>setLang(document.documentElement.lang==="en"?"zh-CN":"en"));
 function fit(){const pw=book.offsetWidth/2,d=innerWidth<720?.6*innerWidth:Math.min(.23*innerWidth,.37*innerHeight);document.documentElement.style.setProperty("--s0",d/pw)}
 fit();addEventListener("resize",fit);
@@ -377,9 +377,9 @@ addEventListener("pointermove",e=>{
  iris.style.setProperty("--ex",dx/d*m+"px");iris.style.setProperty("--ey",dy/d*m*.5+"px");
 });
 
-$("#form").addEventListener("submit",e=>{e.preventDefault();$("#ok").textContent=document.documentElement.lang==="en"?"Thanks, "+$("#nm").value+"! (Demo page: nothing is sent yet.)":"已收到，谢谢 "+$("#nm").value+"！（演示页面，暂不会真的发送）";e.target.reset()});
+$("#copy").addEventListener("click",async()=>{const en=document.documentElement.lang==="en";try{await navigator.clipboard.writeText("hi001ai");$("#ok").textContent=en?"Copied. Open WeChat and paste it to add us.":"已复制，打开微信粘贴即可添加。"}catch(e){const r=document.createRange();r.selectNodeContents($("#wxid"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$("#ok").textContent=en?"Selected. Press copy on your device.":"已选中，请手动复制。"}});
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
 </body>
 </html>

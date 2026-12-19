@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk portfolio</title>
+<meta name="claude:search" content="A bilingual (Chinese/English) AI course guide shaped like a book: a closed book floats on a dark background; click it and it stands up to fill the screen, and each 3D page you flip is one lesson on using AI. Each page is a website case study whose picture changes on hover. 暗色木桌、台灯、可翻页的交互式作品集网站。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2f2f0;--mute:#8d8d93;--blue:#2f6bff;
+ --pw:min(46.5vw,112vh);--ph:calc(var(--pw)*.7)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse 70% 60% at 50% 55%,#18181c,#060607 75%);color:var(--ink);font:16px/1.5 "Inter Tight","Noto Sans SC",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #7fb0ff;outline-offset:3px}
+html[lang=en] .zh,html[lang=zh-CN] .en{display:none}
+.hd{display:flex;gap:10px;align-items:center}
+.lang{border:1px solid #ffffff3a;border-radius:5px;background:#0006;color:#eee;padding:0 11px;min-height:34px;font-size:13px;font-weight:600}
+
+/* ---------- camera ---------- */
+#scene{position:fixed;inset:0;perspective:2000px;perspective-origin:50% 96%;overflow:hidden;transition:perspective-origin 1.4s cubic-bezier(.65,0,.2,1)}
+body.open #scene{perspective-origin:50% 50%}
+#world{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50%;
+ transform:translateY(7vh) rotateX(16deg) scale(var(--s0,.47));transition:transform 1.4s cubic-bezier(.65,0,.2,1)}
+body.open #world{transform:none}
+
+/* ---------- book ---------- */
+#bookwrap{position:absolute;left:50%;top:51%;width:calc(var(--pw)*2);height:var(--ph);margin:calc(var(--ph)/-2) 0 0 calc(var(--pw)*-1);
+ transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.65,0,.2,1);transform:rotateZ(-15deg) translateZ(3px)}
+body.open #bookwrap{transform:translateZ(3px)}
+body:not(.open) #bookwrap:hover{transform:rotateZ(-15deg) translateZ(50px)}
+@property --lf{syntax:'<number>';inherits:true;initial-value:0}
+@property --rf{syntax:'<number>';inherits:true;initial-value:1}
+#book{position:absolute;inset:0;transform-style:preserve-3d;--t:calc(var(--pw)*.035);--lf:0;--rf:1;
+ transition:transform 1s cubic-bezier(.45,0,.2,1),--lf .35s ease,--rf .35s ease}
+#book.s0{transform:translateX(-25%)}#book.end{transform:translateX(25%)}
+#shadow,#board{position:absolute;top:-1.6%;bottom:-1.6%;left:-.8%;width:101.6%;transition:left 1s cubic-bezier(.45,0,.2,1),width 1s cubic-bezier(.45,0,.2,1)}
+#shadow{background:#000;filter:blur(16px);opacity:.95;transform:translate(8px,18px) translateZ(-3px)}
+#board{background:linear-gradient(90deg,#0000 calc(50% - 7px),#000 calc(50% - 2px),#3a3a3f 50%,#000 calc(50% + 2px),#0000 calc(50% + 7px)),linear-gradient(135deg,#1d1d20,#0e0e10);border-radius:3px;transform:translateZ(-.6px);box-shadow:inset 0 0 0 1px #ffffff12}
+#book.s0 #shadow,#book.s0 #board{left:50%;width:50.8%}
+#book.s0 #board,#book.end #board{background:linear-gradient(135deg,#1d1d20,#0e0e10)}
+#book.end #shadow,#book.end #board{width:50.8%}
+/* page blocks: real 3D thickness that moves from right to left as you read */
+.blk{position:absolute;top:0;height:100%;width:50%;transform-style:preserve-3d;transition:opacity .3s}
+#lb{left:0;--h:calc(var(--t)*var(--lf))}#rb{left:50%;--h:calc(var(--t)*var(--rf))}
+#book.s0 #lb,#book.end #rb{opacity:0}
+.blk i{position:absolute;display:block}
+.blk .tp{inset:0;transform:translateZ(var(--h));background:#e7e5df}
+#rb .tp{box-shadow:1px 1px 0 #c9c6be,2px 2px 0 #f1efe9,3px 3px 0 #c4c1b9,4px 4px 0 #eeece6,5px 5px 0 #b9b6ae}
+#lb .tp{box-shadow:-1px 1px 0 #c9c6be,-2px 2px 0 #f1efe9,-3px 3px 0 #c4c1b9,-4px 4px 0 #eeece6,-5px 5px 0 #b9b6ae}
+.blk .fe{left:0;right:0;bottom:0;height:var(--h);transform-origin:50% 100%;transform:rotateX(-90deg);
+ background:repeating-linear-gradient(#f6f4ef 0 1px,#c4c1b9 1px 2px),#eee}
+.blk .se{top:0;bottom:0;width:var(--h);background:repeating-linear-gradient(90deg,#f6f4ef 0 1px,#b9b6ae 1px 2px)}
+#rb .se{right:0;transform-origin:100% 50%;transform:rotateY(90deg)}
+#lb .se{left:0;transform-origin:0 50%;transform:rotateY(-90deg)}
+.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transform:translateZ(calc(var(--t)*var(--f) + .6px)) rotateY(-1.6deg)}
+.leaf.flip{transform:rotateY(-178.4deg) translateZ(calc(var(--t)*var(--f)*-1 - .6px))}
+.leaf.hid{visibility:hidden}
+/* the turning page: a chain of thin strips that bend like paper */
+.flipper{position:absolute;left:50%;top:0;width:50%;height:100%;transform-style:preserve-3d;pointer-events:none}
+.seg{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:left center;will-change:transform}
+.seg>.sf,.seg>.sb{position:absolute;top:0;bottom:0;left:0;right:-1px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.seg>.sb{transform:rotateY(180deg);left:-1px;right:0}
+.seg .in{position:absolute;top:0;height:100%;width:var(--pw);container-type:inline-size;overflow:hidden}
+.seg .sh{position:absolute;inset:0;z-index:5;opacity:0}
+.seg .sf .sh{background:linear-gradient(90deg,#000,#000a)}.seg .sb .sh{background:linear-gradient(270deg,#000,#000a)}
+.seg .hl{position:absolute;inset:0;z-index:6;opacity:0;background:#fff}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;container-type:inline-size;cursor:pointer;border-radius:0 2px 2px 0}
+.face.b{transform:rotateY(180deg);border-radius:2px 0 0 2px}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;transition:opacity .4s;
+ background:linear-gradient(90deg,#00000094 0,#00000052 1.6%,#0000001f 5%,#ffffff12 9%,#0000 15%,#0000 90%,#00000014 100%)}
+.face.b::after{background:linear-gradient(270deg,#00000094 0,#00000052 1.6%,#0000001f 5%,#ffffff12 9%,#0000 15%,#0000 90%,#00000014 100%)}
+
+/* ---------- page art (container units scale with the page) ---------- */
+.pg{position:absolute;inset:0;font-size:2.2cqw;line-height:1.3;overflow:hidden}
+.dk{background:#0a0a0d;color:#f1f1f1}.lt{background:#f4f4f2;color:#141414}
+.wnav{position:absolute;left:4cqw;right:4cqw;top:3cqw;display:flex;align-items:center;justify-content:space-between;font-size:1.7cqw;z-index:3}
+.wnav b{display:flex;align-items:center;gap:.8cqw}.wnav b::before{content:"";width:1.6cqw;height:1.6cqw;border-radius:50%;background:currentColor}
+.wnav span{display:flex;gap:2.4cqw;opacity:.55}.wnav span i{width:4cqw;height:.5cqw;border-radius:9px;background:currentColor}
+.wnav em{font-style:normal;padding:.4cqw 1.6cqw;border-radius:9px;background:#fff;color:#111}
+.lt .wnav em{background:#111;color:#fff}
+.h1{font-weight:600;letter-spacing:-.035em;line-height:.95}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+.sw{position:absolute;inset:0;transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.on-h{opacity:0}.face:hover .on-h{opacity:1}.face:hover .off-h{opacity:0}
+.tiny{font-size:1.5cqw;opacity:.6;line-height:1.35}
+
+/* cover */
+.cover{background:radial-gradient(ellipse at 40% 30%,#26262a,#0d0d0f 70%);display:grid;place-items:center}
+.logo{display:flex;align-items:center;gap:.4em;font-weight:700;letter-spacing:-.02em}
+.logo b{width:.72em;height:.72em;border-radius:50%;background:currentColor;position:relative}
+.logo b::after{content:"";position:absolute;right:-.12em;top:.17em;width:.38em;height:.38em;border-radius:50%;background:#0b0b0c}
+.lt .logo b::after{background:#f4f4f2}
+.cover .logo{font-size:6.2cqw}
+
+/* contents */
+.toc{position:absolute;right:5cqw;top:26%;display:grid;grid-template-columns:repeat(2,auto);gap:1.2cqw 7cqw}
+.toc button{all:unset;cursor:pointer;font-size:1.9cqw;color:#555;display:flex;gap:2cqw}
+.toc button:hover{color:var(--blue)}.toc button em{font-style:normal;color:#aaa}
+
+/* lightness */
+.flare{position:absolute;left:8%;top:20%;width:70%;height:95%}
+.flare i{position:absolute;border-radius:50%;filter:blur(3.4cqw);mix-blend-mode:screen;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.flare i:nth-child(1){left:20%;top:20%;width:46%;height:56%;background:#ff3d2e}
+.flare i:nth-child(2){left:42%;top:8%;width:38%;height:48%;background:#6a3cff}
+.flare i:nth-child(3){left:30%;top:40%;width:22%;height:30%;background:#ffd28a}
+.flare i:nth-child(4){left:60%;top:30%;width:22%;height:40%;background:#2f6bff}
+.face:hover .flare i:nth-child(1){transform:translate(-14%,8%) scale(1.15)}
+.face:hover .flare i:nth-child(2){transform:translate(18%,12%)}
+.face:hover .flare i:nth-child(3){transform:translate(10%,-18%) scale(1.3)}
+.face:hover .flare i:nth-child(4){transform:translate(-30%,10%)}
+.rl{position:absolute;right:5cqw;top:12%;text-align:left;font-size:6.6cqw;font-weight:700;text-transform:uppercase;letter-spacing:-.04em;line-height:.9}
+.rl span span{background:linear-gradient(90deg,#ff3d6e,#8a5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* beyond */
+.dust{position:absolute;left:-10%;right:-10%;bottom:-5%;height:70%;
+ background:radial-gradient(circle,#b9a4ff .2cqw,#0000 .35cqw) 0 0/2.1cqw 1.7cqw,radial-gradient(circle,#4f8dff .25cqw,#0000 .4cqw) .9cqw .6cqw/2.9cqw 2.3cqw;
+ -webkit-mask:linear-gradient(#0000,#000 45%);mask:linear-gradient(#0000,#000 45%);transition:transform 1.6s ease}
+.face:hover .dust{transform:translate(4cqw,-3cqw)}
+/* eye */
+.skin{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 60% 52%,#4a2c1f,#1d110b 55%,#070403)}
+.al{position:absolute;left:24%;top:30%;width:56%;height:40%;border-radius:50%/50%;background:radial-gradient(ellipse at 50% 50%,#e6e6ec,#8a8a98 75%,#3a2a22);clip-path:ellipse(50% 40% at 50% 50%)}
+.iris{position:absolute;left:50%;top:50%;width:15cqw;height:15cqw;margin:-7.5cqw;border-radius:50%;transform:translate(var(--ex,0),var(--ey,0));transition:transform .2s;
+ background:radial-gradient(circle,#000 0 28%,#0a2db8 30%,#3e8cff 52%,#0b2a8a 70%,#06143f 72%)}
+.hud{position:absolute;left:52%;top:50%;width:26cqw;height:26cqw;margin:-13cqw;border-radius:50%;border:.25cqw solid #9fc7ffaa;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.hud::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:repeating-conic-gradient(#9fc7ffaa 0 1deg,#0000 1deg 10deg);-webkit-mask:radial-gradient(#0000 64%,#000 65%);mask:radial-gradient(#0000 64%,#000 65%)}
+.hud::after{content:"";position:absolute;left:-12%;right:-12%;top:50%;height:.2cqw;background:#9fc7ff77;box-shadow:0 0 0 0 #0000}
+.face:hover .hud{transform:rotate(90deg) scale(1.08)}
+
+/* art */
+.art{background:#1d1d20}
+.dev{position:absolute;left:6%;bottom:6%;width:50%;height:56%}
+.dev i{position:absolute;left:0;width:78%;height:28%;border-radius:1.4cqw;transform:skewX(-30deg) rotate(-8deg);transition:all .9s cubic-bezier(.2,.8,.2,1);
+ background:linear-gradient(135deg,#d9d9dc,#6c6c70);box-shadow:inset 0 0 0 .2cqw #ffffff55}
+.dev i:nth-child(1){bottom:0;background:linear-gradient(135deg,#2f2f33,#121214)}
+.dev i:nth-child(2){bottom:14%;left:6%;width:66%;background:linear-gradient(135deg,#d9a35a,#7a4d1a)}
+.dev i:nth-child(3){bottom:30%;left:3%;width:72%;background:linear-gradient(135deg,#eeeeef,#8e8e93)}
+.dev i:nth-child(4){bottom:46%;left:10%;width:58%;height:18%;background:linear-gradient(135deg,#3a3a3f,#151517)}
+.face:hover .dev i{background:#0000!important;box-shadow:inset 0 0 0 .2cqw #e8e8e8}
+.face:hover .dev i:nth-child(2){transform:skewX(-30deg) rotate(-8deg) translateY(-3cqw)}
+.face:hover .dev i:nth-child(3){transform:skewX(-30deg) rotate(-8deg) translateY(-6cqw)}
+.face:hover .dev i:nth-child(4){transform:skewX(-30deg) rotate(-8deg) translateY(-10cqw)}
+.lbl{position:absolute;left:52%;bottom:26%;font-size:1.7cqw;display:flex;align-items:center;gap:1cqw}
+.lbl::before{content:"";width:6cqw;height:.15cqw;background:#ccc}
+/* buttons */
+.bglow{position:absolute;left:30%;right:-10%;bottom:-30%;height:80%;background:radial-gradient(closest-side,#2f6bff88,#0000)}
+.pad{position:absolute;left:30%;bottom:8%;width:40%;padding:2.2cqw;border-radius:3.6cqw;transform:perspective(60cqw) rotateX(28deg) rotateZ(-14deg);
+ background:linear-gradient(150deg,#1c2350,#070a1c);box-shadow:0 0 0 .35cqw #7fa1ff66,0 0 5cqw #2f6bff88;display:grid;grid-template-columns:repeat(4,1fr);gap:1.3cqw}
+.pad i{aspect-ratio:1;border-radius:1.2cqw;background:linear-gradient(#262c4e,#10142c);box-shadow:inset 0 -.5cqw 0 #0008;display:grid;place-items:center}
+.pad i::after{content:"";width:35%;height:35%;border-radius:30%;background:#ffffff55}
+.pad i:first-child{background:linear-gradient(#5b8cff,#2f6bff)}
+.pad i.w{grid-column:span 2;aspect-ratio:auto;background:linear-gradient(#5b8cff,#2f6bff)}
+.face:hover .pad i{animation:key 1s infinite;animation-delay:calc(var(--k)*80ms)}
+@keyframes key{0%,100%{filter:none}40%{filter:brightness(2.2) saturate(1.4)}}
+.bt{position:absolute;right:5cqw;top:10%;text-align:right;font-size:4.6cqw}
+/* cloud */
+.band{position:absolute;left:0;right:0;top:0;height:44%;overflow:hidden;background:linear-gradient(100deg,#0c1f8a,#2f55e6 60%,#1d2f9c)}
+.band::before{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(-58deg,#0000 0 1.2cqw,#ffffff38 1.2cqw 1.35cqw,#0000 1.35cqw 3cqw);transition:transform 2s ease}
+.face:hover .band::before{transform:translateX(10cqw)}
+.ct{position:absolute;left:4cqw;top:12%;color:#fff;font-size:5.8cqw;z-index:2}
+.cbody{position:absolute;left:4cqw;right:30%;top:58%;font-size:2.6cqw;color:#b3b3bd;line-height:1.2}
+/* equipment */
+.cam{position:absolute;left:50%;top:58%;width:22cqw;height:22cqw;margin:-11cqw;border-radius:30%;background:radial-gradient(circle at 50% 45%,#0b0b10 0 18%,#3d4a70 20%,#1a1f33 40%,#0c0d14 70%);box-shadow:0 0 0 .4cqw #2a2e40}
+.cards{position:absolute;left:4cqw;right:4cqw;top:38%;height:42%;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw}
+.cards i{border-radius:1cqw;transform:translateY(8cqw);opacity:0;transition:all .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--k)*90ms)}
+.face:hover .cards i{transform:none;opacity:1}
+/* layer */
+.sky{position:absolute;inset:0;background:linear-gradient(#2f7de6,#8cc2f5 55%,#d6ebff)}
+.rock{position:absolute;left:4%;top:28%;width:96%;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.face:hover .rock.r2{transform:translate(2cqw,-3cqw)}.face:hover .rock.r3{transform:translate(-2cqw,-6cqw)}
+/* places */
+.dusk{position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 60% 30%,#f3c08a,#0000),linear-gradient(#9a8f86,#c98a57 35%,#7a4a2c 62%,#2d1a12)}
+.door{position:absolute;left:56%;top:26%;width:16cqw;height:30cqw;border:.6cqw solid #e9e2d8;background:linear-gradient(#fff6e8,#e6b98a);box-shadow:0 0 6cqw #ffd9a8aa;transform-origin:50% 100%;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.face:hover .door{transform:scale(1.25)}
+.ready{background:#f4f4f2;color:#111;transition-delay:.25s}
+.tick{position:absolute;left:38%;top:40%;width:28cqw;height:16cqw;border-radius:1.4cqw;transform:rotate(-18deg);background:linear-gradient(120deg,#0e0e10 40%,#335a3c 41%,#a7c98d);box-shadow:0 3cqw 5cqw #0004}
+/* earth */
+.mars{position:absolute;inset:0;background:linear-gradient(120deg,#f1b083,#b4553a 45%,#3a1712)}
+.win{position:absolute;left:30%;top:22%;width:36cqw;height:42cqw;border-radius:6cqw;overflow:hidden;background:#000;box-shadow:0 2cqw 6cqw #0009,inset 0 0 0 .8cqw #3a2420}
+.win i{position:absolute;left:-30%;bottom:-55%;width:160%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 30%,#d4ecff,#2f73c9 30%,#123a7a 55%,#06142c 70%);transition:transform 1.6s}
+.face:hover .win i{transform:rotate(30deg) translateY(-5cqw)}
+.endp{display:grid;place-items:center}.endp .logo{font-size:5cqw}
+
+/* ---------- screen-space chrome ---------- */
+header{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(16px,3.4vw,44px)}
+header .logo{font-size:17px}header .logo b::after{background:#000}
+.cta{border:0;border-radius:5px;background:#dfe7ff;color:#1a1f33;padding:0 13px;min-height:34px;font-size:13px;font-weight:600}
+.intro{position:fixed;z-index:20;left:clamp(16px,3.4vw,44px);top:clamp(90px,17vh,150px);pointer-events:none;transition:opacity .5s,transform .8s}
+.intro h1{margin:0;font-size:clamp(32px,4.2vw,52px);line-height:1.02;font-weight:600;letter-spacing:-.035em}
+.intro p{margin:14px 0 0;font-size:13px;color:#b9b9be}
+body.open .intro{opacity:0;transform:translateY(-20px)}
+.bar{position:fixed;z-index:20;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;transition:opacity .4s;opacity:.55}
+.bar:hover{opacity:1}
+body:not(.open) .bar{opacity:0;pointer-events:none}
+.bar button{min-height:40px;min-width:40px;padding:0 14px;border-radius:99px;border:1px solid #ffffff22;background:#000a;font-size:13px}
+.bar span{font-size:12px;color:var(--mute);min-width:4.5em;text-align:center}
+
+.ov{position:fixed;inset:0;z-index:40;background:#000d;backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .35s}
+.ov.on{opacity:1;pointer-events:auto}
+.x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff30;background:#0008;font-size:20px}
+.sheet{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#f4f4f2;color:#141414;border-radius:8px;padding:clamp(22px,4vw,40px);transform:translateY(24px);transition:transform .45s}
+.ov.on .sheet{transform:none}
+.sheet h2{margin:0 0 8px;font-size:clamp(28px,4vw,40px);line-height:1.02;letter-spacing:-.035em;font-weight:600}
+label{display:block;font-size:14px;margin:14px 0 6px;color:#555}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:6px;border:1px solid #0000002e;background:#fff;color:#111}
+.send{margin-top:18px;min-height:44px;padding:0 22px;border-radius:6px;border:0;background:#111;color:#fff;font-weight:600}
+#ok{margin-top:12px;color:#0d7a5f;font-weight:600;min-height:1.5em}
+.note{font-size:13px;color:#777}
+
+@media(max-width:720px){
+ .intro{top:84px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="scene"><div id="world">
+ <div id="bookwrap" role="button" tabindex="0" aria-label="Open the portfolio book"><div id="book" class="s0"><div id="shadow"></div><div id="board"></div><div class="blk" id="lb"><i class="tp"></i><i class="fe"></i><i class="se"></i></div><div class="blk" id="rb"><i class="tp"></i><i class="fe"></i><i class="se"></i></div></div></div>
+</div></div>
+
+<header>
+ <div class="logo"><b></b>AI Studio</div>
+ <div class="hd"><button class="lang" id="lang" aria-label="Switch language / 切换语言"><span class="en">中文</span><span class="zh">EN</span></button><button class="cta" id="talk"><span class="en">Get in Touch</span><span class="zh">联系我们</span></button></div>
+</header>
+<div class="intro">
+ <h1><span class="en">An AI guide<br>you can flip through</span><span class="zh">一本可以翻阅的<br>AI 使用指南</span></h1>
+ <p><span class="en">Click a page to turn it, hover to see each lesson come alive</span><span class="zh">点击书页翻看课程，鼠标悬停让每一课动起来</span></p>
+</div>
+<nav class="bar" aria-label="Pages">
+ <button id="prev" aria-label="Previous page">‹</button><span id="count"></span><button id="next" aria-label="Next page">›</button><button id="shut"><span class="en">Close</span><span class="zh">合上</span></button>
+</nav>
+
+<div class="ov" id="contact" role="dialog" aria-modal="true" aria-label="Contact">
+ <button class="x" data-close aria-label="Close">×</button>
+ <form class="sheet" id="form">
+  <h2><span class="en">Get in Touch</span><span class="zh">联系我们</span></h2>
+  <p><span class="en">Share your idea and we'll reply soon.</span><span class="zh">留下你的想法，我们会尽快回复。</span></p>
+  <label for="nm"><span class="en">Your name</span><span class="zh">你的名字</span></label><input id="nm" required>
+  <label for="em"><span class="en">WeChat or email</span><span class="zh">联系方式</span></label><input id="em" required>
+  <label for="msg"><span class="en">What would you like to learn?</span><span class="zh">想了解什么</span></label><textarea id="msg" rows="4"></textarea>
+  <button class="send" type="submit"><span class="en">Send</span><span class="zh">发送</span></button>
+  <div id="ok" role="status"></div>
+ </form>
+</div>
+
+<script>
+{
+const B=(e,z)=>`<span class="en">${e}</span><span class="zh">${z}</span>`;
+const nav=(n,c=B("Contact","联系"))=>`<div class="wnav"><b>${n}</b><span><i></i><i></i><i></i><i></i></span><em>${c}</em></div>`;
+const keys=Array.from({length:15},(_,k)=>k===13?"":`<i style="--k:${k}"${k===14?' class="w"':""}></i>`).join("");
+const rock=(cls,dx,top,body)=>`<svg class="rock ${cls}" viewBox="0 0 200 125" aria-hidden="true"><g transform="translate(${dx} 0)"><path d="${body}" fill="${top}"/></g></svg>`;
+const island=`${rock("r3",0,"#4a3a30","M10 66 Q60 58 110 70 T196 62 L170 82 Q140 104 112 96 Q80 118 52 98 Q30 92 10 66z")}${rock("r2",0,"#7b6656","M12 64 Q60 54 110 64 T194 58 Q160 76 120 74 Q80 82 46 76z")}${rock("r1",0,"#8fc24f","M14 62 Q50 50 90 58 Q120 46 150 54 T192 56 Q170 62 150 60 Q120 68 90 63 Q60 70 14 62z")}`;
+const toc=[[B("Getting started","AI 入门"),1],[B("Prompting","提示词"),2],[B("Coding","AI 编程"),3],[B("Office","AI 办公"),4],[B("Creating","AI 创作"),5],[B("What's next","AI 的未来"),6]];
+const P={
+ cover:`<div class="pg cover"><div class="logo" style="color:#eee"><b></b>AI Studio</div></div>`,
+ contents:`<div class="pg lt">${nav("AI Studio",B("Index","目录"))}<div class="h1" style="position:absolute;left:5cqw;top:28%;font-size:5.4cqw;font-weight:500;color:#444">${B("Contents","目录")}</div>
+  <div class="toc">${toc.map((t,k)=>`<button data-go="${t[1]}"><em>0${k+1}</em>${t[0]}</button>`).join("")}</div>
+  <div class="tiny" style="position:absolute;left:5cqw;bottom:5cqw">${B("6 lessons, from first steps to everyday use","6 节课，从入门到日常使用")}</div></div>`,
+ light:`<div class="pg dk" style="background:#06060a"><div class="flare"><i></i><i></i><i></i><i></i></div>
+  <div class="rl"><span class="en">Start with<br><span>one question</span></span><span class="zh">从一个<br><span>问题开始</span></span></div><div class="tiny" style="position:absolute;right:5cqw;top:34%;width:26cqw">${B("Lesson 1: sign up, ask your first question, and learn what AI does well.","第 1 课：注册账号，问出第一个问题，了解 AI 擅长什么。")}</div></div>`,
+ beyond:`<div class="pg dk" style="background:linear-gradient(#05070f,#0c1236)">${nav(B("Lesson 2","第 2 课"))}<div class="dust"></div>
+  <div class="h1" style="position:absolute;left:5cqw;top:22%;font-size:6.4cqw"><span class="en"><span class="serif">Clear prompts,</span><br>better answers</span><span class="zh"><span class="serif">提示词写清楚，</span><br>答案更靠谱</span></div></div>`,
+ eye:`<div class="pg dk"><div class="skin"></div><div class="al"><div class="iris"></div></div><div class="hud"></div>
+  ${nav(B("Lesson 2","第 2 课"),B("Try it","试一试"))}<div style="position:absolute;right:4cqw;bottom:4cqw;font-size:2cqw;text-align:right">${B("Let AI see<br>your images","让 AI<br>看懂你的图片")}</div></div>`,
+ art:`<div class="pg dk art"><div class="h1" style="position:absolute;left:5cqw;top:9%;font-size:4.2cqw;text-transform:uppercase;font-weight:700">${B("AI writes the code.<br>You make the call.","AI 写代码，<br>你来做决定。")}</div>
+  <div class="tiny" style="position:absolute;right:5cqw;top:10%;width:26cqw">${B("Lesson 3: build a small tool with AI, step by step.","第 3 课：跟着 AI 一步步做出一个小工具。")}</div>
+  <div class="dev"><i></i><i></i><i></i><i></i></div>
+  <div class="lbl"><span class="sw off-h" style="position:static">${B("Built layer by layer","一层一层搭起来")}</span></div></div>`,
+ buttons:`<div class="pg dk" style="background:#08080c"><div class="bglow"></div>
+  <div class="bt h1"><div class="sw off-h" style="position:static">${B("Build a website<br>without writing code","不会写代码，<br>也能做网站")}</div><div class="sw on-h" style="top:0;right:0;left:auto;white-space:nowrap">${B("Every button<br>really works","每个按钮，<br>都真的能用")}</div></div>
+  <div class="pad">${keys}</div></div>`,
+ cloud:`<div class="pg lt"><div class="band"></div>${nav(B("Lesson 4","第 4 课"))}<div class="ct h1"><span class="en"><span class="serif">Lighter</span><br>office work</span><span class="zh"><span class="serif">更轻松的</span><br>日常办公</span></div>
+  <div class="cbody">${B("Let AI draft your documents, spreadsheets and slides.","让 AI 帮你写文档、做表格、出 PPT。")}</div></div>`,
+ equip:`<div class="pg dk">${nav(B("Lesson 4","第 4 课"),B("Tools","工具"))}<div class="h1" style="position:absolute;left:0;right:0;top:15%;text-align:center;font-size:2.6cqw"><span class="en">Your AI<br><span style="opacity:.6">toolbox</span></span><span class="zh">你的<br><span style="opacity:.6">AI 工具箱</span></span></div>
+  <div class="cam sw off-h"></div>
+  <div class="cards">${["linear-gradient(160deg,#9fb6ff,#2b3e8a)","linear-gradient(160deg,#30333c,#0e0f14)","linear-gradient(160deg,#6ac0ff,#1b3f8a)","linear-gradient(160deg,#ff9a6a,#a0283a)"].map((g,k)=>`<i style="--k:${k};background:${g}"></i>`).join("")}</div></div>`,
+ layer:`<div class="pg"><div class="sky"></div>${island}
+  <div class="wnav" style="color:#fff"><b>${B("Lesson 5","第 5 课")}</b><span><i></i><i></i><i></i><i></i></span><em>${B("Explore","探索")}</em></div>
+  <div class="serif" style="position:absolute;left:5cqw;top:16%;font-size:7cqw;line-height:.9;color:#fff">${B("Every image<br>tells a story","每一张图<br>都有故事")}</div></div>`,
+ places:`<div class="pg"><div class="dusk"></div><div class="door"></div>
+  <div class="h1" style="position:absolute;left:4cqw;bottom:6%;font-size:4.4cqw;color:#fff">${B("Make videos<br>without starting over","做视频，<br>不必从头开始")}</div>
+  <div class="sw on-h ready">${nav(B("Lesson 5","第 5 课"),B("Try it","试一试"))}<div class="tick"></div>
+   <div class="h1" style="position:absolute;left:5cqw;top:22%;font-size:3.6cqw">${B("Hand the busywork","把重复的事")}</div><div class="h1" style="position:absolute;right:5cqw;bottom:16%;font-size:3.6cqw">${B("over to AI","交给 AI")}</div></div></div>`,
+ earth:`<div class="pg"><div class="mars"></div><div class="win"><i></i></div>${nav(B("Lesson 6","第 6 课"),B("Start","开始"))}<div class="h1" style="position:absolute;left:4cqw;bottom:6%;font-size:4.4cqw;color:#fff">${B("What's next<br>for AI","AI 的<br>下一步")}</div></div>`,
+ end:`<div class="pg lt endp"><div style="text-align:center"><div class="logo"><b></b>AI Studio</div><div class="tiny" style="margin-top:1.4cqw">${B("Thanks for reading. Questions? Ask us.","感谢翻阅，有问题欢迎咨询")}</div>
+  <button data-contact style="margin-top:3cqw;border:0;background:#111;color:#fff;border-radius:.8cqw;padding:1.2cqw 3cqw;font-size:1.9cqw">${B("Get in Touch","联系我们")}</button></div></div>`,
+ back:`<div class="pg cover" style="background:radial-gradient(ellipse at 60% 30%,#232327,#0d0d0f 70%)"></div>`
+};
+const leaves=[["cover","contents"],["light","beyond"],["eye","art"],["buttons","cloud"],["equip","layer"],["places","earth"],["end","back"]];
+const N=leaves.length,$=s=>document.querySelector(s),book=$("#book"),body=document.body,bw=$("#bookwrap");
+book.insertAdjacentHTML("beforeend",leaves.map((l,k)=>`<div class="leaf"><div class="face f">${P[l[0]]}</div><div class="face b">${P[l[1]]}</div></div>`).join(""));
+const L=[...book.querySelectorAll(".leaf")],K=12;
+let s=0;
+function render(){
+ L.forEach((l,k)=>{l.classList.toggle("flip",k<s);l.style.setProperty("--f",k<s?(k+1)/N:(N-k)/N)});
+ blocks();
+ book.classList.toggle("s0",s===0);book.classList.toggle("end",s===N);
+ const zh=document.documentElement.lang!=="en";$("#count").textContent=s===0?(zh?"封面":"Cover"):s===N?(zh?"封底":"Back"):`${s} / ${N-1}`;
+ $("#prev").disabled=s===0;$("#next").disabled=s===N;
+}
+let pf=0,pb=0;
+function blocks(){book.style.setProperty("--lf",(s-pf)/N);book.style.setProperty("--rf",(N-s-pb)/N)}
+const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function flip(k,dir){
+ const l=L[k],fr=l.children[0].innerHTML,bk=l.children[1].innerHTML;
+ let html="";
+ for(let i=K-1;i>=0;i--)html=`<div class="seg" style="${i?"left:100%;width:100%":`width:${100/K}%`}"><div class="sf"><div class="in" style="left:calc(var(--pw)*${-i/K})">${fr}</div><div class="sh"></div><div class="hl"></div></div><div class="sb"><div class="in" style="left:calc(var(--pw)*${-(K-1-i)/K})">${bk}</div><div class="sh"></div><div class="hl"></div></div>${html}</div>`;
+ const f=document.createElement("div");f.className="flipper";f.innerHTML=html;book.appendChild(f);
+ const segs=[...f.querySelectorAll(".seg")],sh=segs.map(g=>g.querySelectorAll(":scope>div>.sh")),hl=segs.map(g=>g.querySelectorAll(":scope>div>.hl"));
+ const t=book.offsetWidth/2*.035,z0=t*(N-k)/N+.6,z1=t*(k+1)/N+.6,D=1150,t0=performance.now();
+ l.classList.add("hid");dir>0?pf++:pb++;
+ const frame=now=>{
+  const p=Math.min(1,(now-t0)/D),e=ease(p),g=dir>0?e:1-e,bend=70*Math.sin(Math.PI*g);
+  const z=z0+(z1-z0)*g+t*2.2*Math.sin(Math.PI*g);
+  let prev=0;
+  segs.forEach((sg,i)=>{
+   let W=1.6+176.8*g+(dir>0?1:-1)*bend*Math.pow(i/(K-1),1.7);W=Math.max(1.6,Math.min(178.4,W));
+   const r=W-prev;prev=W;
+   sg.style.transform=(i?"":`translateZ(${z}px) `)+`rotateY(${-r}deg)`;
+   const a=Math.sin(W*Math.PI/180);
+   sh[i][0].style.opacity=W<90?a*.3:0;sh[i][1].style.opacity=W>90?a*.3:0;
+   const c=Math.max(0,Math.cos((W-60)*Math.PI/180));hl[i][0].style.opacity=W<90?c*a*.12:0;hl[i][1].style.opacity=W>90?Math.max(0,Math.cos((W-120)*Math.PI/180))*a*.12:0;
+  });
+  if(p<1)requestAnimationFrame(frame);else done()
+ };
+ const done=()=>{if(!f.isConnected)return;l.classList.remove("hid");f.remove();dir>0?pf--:pb--;blocks()};
+ requestAnimationFrame(frame);setTimeout(done,D+250);
+}
+function step(dir){
+ if(dir>0&&s<N){flip(s,1);s++}
+ else if(dir<0&&s>0){s--;flip(s,-1)}
+ else return;
+ render();
+}
+function go(t){t=Math.max(0,Math.min(N,t));if(t===s)return;const d=t>s?1:-1;const tick=()=>{step(d);if(s!==t)setTimeout(tick,200)};tick()}
+function openBook(){if(body.classList.contains("open"))return;body.classList.add("open");setTimeout(()=>{if(s===0)step(1)},900)}
+function shut(){const wait=s?(s-1)*200+1150:0;go(0);setTimeout(()=>body.classList.remove("open"),wait)}
+function setLang(l){document.documentElement.lang=l;$("#em").placeholder=l==="en"?"WeChat / Email":"微信 / 邮箱";try{localStorage.setItem("lang",l)}catch(e){}render()}
+$("#lang").addEventListener("click",()=>setLang(document.documentElement.lang==="en"?"zh-CN":"en"));
+function fit(){const pw=book.offsetWidth/2,d=innerWidth<720?.6*innerWidth:Math.min(.23*innerWidth,.37*innerHeight);document.documentElement.style.setProperty("--s0",d/pw)}
+fit();addEventListener("resize",fit);
+let saved=null;try{saved=localStorage.getItem("lang")}catch(e){}
+setLang(saved||"zh-CN");
+
+bw.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]");if(g){e.stopPropagation();go(+g.dataset.go);return}
+ if(e.target.closest("[data-contact]")){openOv("contact");return}
+ if(!body.classList.contains("open")){openBook();return}
+ const f=e.target.closest(".face");if(!f)return;
+ if(f.classList.contains("b"))step(-1);else if(s===N)shut();else step(1);
+});
+bw.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!body.classList.contains("open")){e.preventDefault();openBook()}});
+$("#next").addEventListener("click",()=>step(1));
+$("#prev").addEventListener("click",()=>step(-1));
+$("#shut").addEventListener("click",shut);
+
+let last=null;
+function openOv(id){last=document.activeElement;$("#"+id).classList.add("on");$("#"+id+" .x").focus()}
+function closeOv(){document.querySelectorAll(".ov.on").forEach(o=>o.classList.remove("on"));last?.focus()}
+document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openOv(b.dataset.open)));
+$("#talk").addEventListener("click",()=>openOv("contact"));
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeOv));
+document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)closeOv()}));
+addEventListener("keydown",e=>{
+ if(document.querySelector(".ov.on")){if(e.key==="Escape")closeOv();return}
+ if(e.key==="Escape"&&body.classList.contains("open"))shut();
+ if(e.key==="ArrowRight")body.classList.contains("open")?step(1):openBook();
+ if(e.key==="ArrowLeft"&&body.classList.contains("open"))step(-1);
+});
+
+const iris=$(".iris");
+addEventListener("pointermove",e=>{
+ const r=iris.getBoundingClientRect();if(!r.width)return;
+ const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(r.width*.35,d/8);
+ iris.style.setProperty("--ex",dx/d*m+"px");iris.style.setProperty("--ey",dy/d*m*.5+"px");
+});
+
+$("#form").addEventListener("submit",e=>{e.preventDefault();$("#ok").textContent=document.documentElement.lang==="en"?"Thanks, "+$("#nm").value+"! (Demo page: nothing is sent yet.)":"已收到，谢谢 "+$("#nm").value+"！（演示页面，暂不会真的发送）";e.target.reset()});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

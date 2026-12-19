@@ -97,8 +97,26 @@ h1 { font-size: clamp(38px, 4.8vw, 72px); letter-spacing: -.052em; line-height: 
 .names em { font-family: var(--serif); font-weight: 400; color: var(--orange); letter-spacing: -.05em; font-size: .94em }
 h1 > .zh { font-weight: 680; display: block; letter-spacing: -.05em; margin-top: .19em; font-size: 1.05em; line-height: 1.15 }
 h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var(--serif); font-style: italic; letter-spacing: -.055em; font-size: 1.04em }
-.lead { color: var(--text); font-size: clamp(16px, 1.26vw, 19px); line-height: 1.94; margin-top: 28px; max-width: min(26em, 94%); text-wrap: pretty }
-.lead.en { line-height: 1.7 }
+.quick-contact { margin-top: 28px; font-size: clamp(16px, 1.26vw, 19px) }
+.contact-caption { color: var(--text); font-size: .9em; line-height: 1.5 }
+.contact-caption:has(.feedback:not(:empty)) > :not(.feedback) { display: none }
+.contact-caption .feedback { color: var(--orange); font: inherit; margin: 0 }
+.contact-list { display: flex; align-items: center }
+.contact-item { min-height: 44px; white-space: nowrap; border-radius: 4px }
+.contact-item .channel { color: var(--orange); font-weight: 560 }
+.contact-item strong { font-size: 1.1em; font-weight: 530; user-select: all; -webkit-user-select: all }
+.copy-id { display: inline-flex; align-items: center; gap: 6px; color: var(--text); transition: color .2s }
+.copy-id .icon { width: 1em; height: 1em }
+.quick-contact .copy-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.quick-contact .contact-list::before {
+  content: "";
+  order: 1;
+  flex: 0 0 1px;
+  height: 1em;
+  margin-inline: clamp(12px, 1.5vw, 24px);
+  background: #ffffff42;
+}
+.quick-contact .contact-item:last-child { order: 2 }
 .actions { margin-top: clamp(28px, 4.8svh, 46px); gap: clamp(22px, 2.7vw, 44px) }
 .primary, .secondary { min-height: 54px; font-weight: 560; font-size: 16px; border-radius: 35px; white-space: nowrap }
 .primary { color: #1d120b; background: var(--orange); padding: 0 26px; gap: 24px }
@@ -293,9 +311,13 @@ dialog[open] { animation: appear .24s ease-out }
 .panel .close { position: absolute; right: 20px; top: 20px }
 .panel h2 { font-size: 27px; line-height: 1.3 }
 .panel p, .feedback { font-size: 15px; color: #c4c4c1; line-height: 1.8; margin-top: 16px }
-.wechat { display: flex; align-items: center; justify-content: space-between; padding: 20px; background: #161615; border-radius: 12px; margin-block: 24px; color: var(--text); font-size: 14px }
-.wechat strong { font-size: 24px; letter-spacing: .01em; color: var(--light); user-select: all }
-.panel .primary { width: 100%; gap: 10px; min-height: 48px }
+#contact { padding-bottom: 14px }
+#contact .contact-list { display: grid; gap: 10px; margin-top: 24px }
+#contact .contact-item { background: #161615; padding: 12px 18px; border-radius: 12px; min-height: 62px }
+#contact .channel { min-width: 2.5em; text-align: left }
+#contact:lang(en) .channel { min-width: 4.2em }
+#contact .copy-id { font-size: 14px; margin-left: auto }
+#contact .feedback { margin-top: 12px; min-height: 1.4em; text-align: center; color: var(--orange) }
 .feedback { margin: 12px 0 0; line-height: 1.4; font-size: 14px }
 .feedback:empty { margin: 0 }
 #contents { width: 540px; padding-bottom: 24px }
@@ -488,6 +510,8 @@ dialog[open] { animation: appear .24s ease-out }
   .menu a:hover, .language:hover, .secondary:hover, .price-link:hover .price-detail, footer > a:hover, .enlarge:hover, .chapters button:hover, .reading-top > button:hover, #zoom:hover { color: var(--orange) }
   .price-link:hover .price-detail .icon { transform: translate(2px,-2px) }
   .contact-link:hover, .close:hover, .pager button:not(:disabled):hover { background-color: #ffffff15; border-color: #ffffff70 }
+  .contact-item:hover .copy-id, .contact-item:focus-visible .copy-id { color: var(--orange) }
+  #contact .contact-item:hover { background: #080807 }
   .volume:hover { transform: translateY(-5%) rotateX(13deg) rotateY(-5deg) rotateZ(calc(var(--turn) * .8)) }
   .poster:hover { transform: translateY(-5px) }
   .copy-prompt:hover { background: #46433e }
@@ -520,7 +544,8 @@ dialog[open] { animation: appear .24s ease-out }
 }
 @media (max-width: 900px) {
   .hero { min-height: min(calc(100svh - var(--header)), 730px) }
-  .lead { font-size: 15px }
+  .quick-contact { font-size: 15px }
+  .quick-contact .contact-item { gap: 6px }
   .actions { gap: 20px }
   .primary, .secondary { font-size: 15px; min-height: 48px }
   .reading-top { padding-block: 10px }
@@ -550,8 +575,9 @@ dialog[open] { animation: appear .24s ease-out }
   .eyebrow { font-size: 12px; gap: 9px }
   .intro .eyebrow::after { content: ""; height: 2px; width: 24px; background: currentColor }
   .eyebrow i { width: 24px }
-  .lead { margin: 14px auto 0; max-width: 30em; font-size: clamp(14px, 3.5vw, 16px); line-height: 1.79 }
-  .lead.en { max-width: 26em }
+  .quick-contact { margin-top: 14px; font-size: clamp(14px, 3.5vw, 16px) }
+  .quick-contact .contact-list { justify-content: center }
+  .quick-contact .contact-item { min-height: 40px }
   .actions { margin-top: 18px; gap: 28px }
   /* Fit the desk to the space left by localized text and rates. */
   .desk {
@@ -611,7 +637,8 @@ dialog[open] { animation: appear .24s ease-out }
   .menu { gap: 13px }
   .menu .language .icon { display: none }
   .menu .contact-link { padding-inline: 11px }
-  .lead { font-size: 14px }
+  #contact .contact-item { font-size: 14px; padding-inline: 12px; gap: 6px }
+  #contact .copy-id { font-size: 13px; gap: 4px }
   .actions { gap: 21px }
   .service-intro .contact-link { padding-inline: 12px }
   .service-intro .contact-link .icon { display: none }
@@ -623,7 +650,9 @@ dialog[open] { animation: appear .24s ease-out }
   .menu, .language, .menu .contact-link { font-size: 12px }
   .price-link { padding-right: 2.3vw }
   .price-link + .price-link { padding-left: 2.3vw }
-  .lead { font-size: 13px }
+  .quick-contact { font-size: 13px }
+  .quick-contact .contact-list::before { margin-inline: 8px }
+  .quick-contact .contact-item { gap: 5px }
   .pager { gap: 12px }
   .panel { padding-inline: 20px }
   .chapters button { gap: 8px }
@@ -637,7 +666,8 @@ dialog[open] { animation: appear .24s ease-out }
   .intro .eyebrow { display: none }
   .hero { padding-top: 11px; row-gap: 20px }
   h1 { margin-top: 0; font-size: min(9.5vw, 39px) }
-  .lead { margin-top: 10px; line-height: 1.6 }
+  .quick-contact { margin-top: 10px }
+  .quick-contact .contact-item { min-height: 36px }
   .actions { margin-top: 15px }
   .actions button { min-height: 44px }
   .prices { padding-block: 15px }
@@ -647,7 +677,7 @@ dialog[open] { animation: appear .24s ease-out }
   :root { --header: 52px }
   .hero { padding-top: 6px; row-gap: 16px }
   .actions { margin-top: 10px }
-  .lead { margin-top: 8px; line-height: 1.45 }
+  .quick-contact { margin-top: 8px }
   .prices { padding-block: 12px }
 }
 @media (prefers-reduced-motion: reduce) {

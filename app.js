@@ -27,8 +27,13 @@
   const translate = (zh, en) => lang === "zh" ? zh : en;
   const mark = product => `<img class="${tools[product].logo}" src="assets/${tools[product].logo}.svg" alt="">`;
 
+  // Keep both contact surfaces in sync without repeating the account IDs.
+  $("#contact .feedback").before($(".quick-contact .contact-list").cloneNode(true));
+  let contactTimer;
+
   function setLanguage(value) {
     lang = value === "en" ? "en" : "zh";
+    $(".quick-contact .feedback").textContent = "";
     document.documentElement.lang = translate("zh-CN", "en");
     document.title = translate("Claude 与 ChatGPT 使用指南 · AI Studio", "A practical guide to Claude & ChatGPT · AI Studio");
     document.querySelectorAll("[data-language]").forEach(button => {
@@ -88,7 +93,7 @@
         <blockquote>${prompt}</blockquote>
         <div class="follow"><b>${translate("接着问", "Follow up")}</b><span>${follow}</span></div>
         <div class="copy-group">
-          <button class="copy-prompt" data-copy=".practice blockquote">${icon("copy")}${translate("复制提示词", "Copy prompt")}</button>
+          <button class="copy-prompt" data-copy="blockquote">${icon("copy")}${translate("复制提示词", "Copy prompt")}</button>
           <button class="copy-follow" data-copy=".follow span">${translate("复制追问", "Copy follow-up")}</button>
         </div>
         <div class="feedback" role="status"></div>
@@ -336,14 +341,16 @@
   }
 
   async function copy(button) {
-    const source = $(button.dataset.copy);
-    const status = button.closest(".practice, #contact").querySelector(".feedback");
-    const wechat = source.id === "wxid";
+    const area = button.closest(".practice, .quick-contact, #contact");
+    const source = area.querySelector(button.dataset.copy);
+    const status = area.querySelector(".feedback");
     const follow = button.classList.contains("copy-follow");
     try {
       await navigator.clipboard.writeText(source.textContent);
-      if (wechat) {
-        status.textContent = translate("微信号已复制，请在微信里粘贴并添加好友。", "WeChat ID copied. Paste it in WeChat to add us.");
+      if (source.matches(".wxid")) {
+        status.textContent = translate("微信号已复制", "WeChat ID copied");
+      } else if (source.matches(".qqid")) {
+        status.textContent = translate("QQ 号已复制", "QQ ID copied");
       } else {
         status.textContent = follow ? translate("追问已复制", "Follow-up copied") : translate("提示词已复制", "Prompt copied");
       }
@@ -353,7 +360,11 @@
       range.selectNodeContents(source);
       selection.removeAllRanges();
       selection.addRange(range);
-      status.textContent = translate("文字已选中，请手动复制。", "Text selected. Use your device’s Copy command.");
+      status.textContent = translate("文字已选中，请手动复制。", "Text selected. Copy it manually.");
+    }
+    if (area.matches(".quick-contact")) {
+      clearTimeout(contactTimer);
+      contactTimer = setTimeout(() => { status.textContent = ""; }, 3000);
     }
   }
 

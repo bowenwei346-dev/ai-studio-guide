@@ -8,9 +8,9 @@
   <meta name="description" content="跟着 6 节双语实操课学习 Claude 和 ChatGPT。练习读文档、改邮件、制作互动卡片、整理会议记录、分析表格和联网查证。附可复制的提示词和一对一服务价目表。">
   <link rel="icon" href="assets/studio.svg" type="image/svg+xml">
   <link rel="preload" href="assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=91edc4fa">
+  <link rel="stylesheet" href="styles.css?v=c0c23373">
   <script src="lessons.js" defer></script>
-  <script src="app.js?v=2f233477" defer></script>
+  <script src="app.js?v=bc733f8f" defer></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -42,8 +42,24 @@
         <h1 id="title"><span class="names">Claude <em>&amp;</em> ChatGPT</span>
           <span class="zh">使用指南</span><span class="en">A practical guide</span>
         </h1>
-        <p class="lead zh">用 Claude 读报告，用 ChatGPT 分析表格。<br>6 节实操课，每节都附有可复制的提示词。</p>
-        <p class="lead en">Read and write with Claude. Analyze data and check sources with ChatGPT. Try six short lessons with prompts you can copy.</p>
+        <div class="quick-contact" role="group" aria-label="联系方式" data-label="Contact details">
+          <div class="contact-caption">
+            <span class="zh">联系方式</span><span class="en">Contact details</span>
+            <span class="feedback" role="status"></span>
+          </div>
+          <div class="contact-list">
+            <button class="contact-item" data-copy=".wxid">
+              <span class="channel"><span class="zh">微信</span><span class="en">WeChat</span></span>
+              <strong class="wxid">hi001ai</strong>
+              <span class="copy-id"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span class="copy-label"><span class="zh">复制</span><span class="en">Copy</span></span></span>
+            </button>
+            <button class="contact-item" data-copy=".qqid">
+              <span class="channel">QQ</span>
+              <strong class="qqid">3041723020</strong>
+              <span class="copy-id"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span class="copy-label"><span class="zh">复制</span><span class="en">Copy</span></span></span>
+            </button>
+          </div>
+        </div>
         <div class="actions">
           <button class="primary" data-lesson="0"><span class="zh">翻开指南</span><span class="en">Start reading</span><svg class="icon"><use href="#arrow"/></svg></button>
           <button class="secondary" data-index><svg class="icon"><use href="#list"/></svg><span class="zh">课程目录</span><span class="en">Contents</span></button>
@@ -113,9 +129,9 @@
       <div class="service-intro">
         <div class="eyebrow"><i></i><span class="zh">一对一支持</span><span class="en">PERSONAL SUPPORT</span></div>
         <h2 id="service-title"><span class="zh">服务价目</span><span class="en">Service pricing</span></h2>
-        <p class="zh">点开价目表查看服务项目和收费周期。需要了解配置或售后细节，可以添加微信咨询。</p>
-        <p class="en">Open each price sheet for details. Contact us on WeChat about setup and ongoing support.</p>
-        <button class="contact-link" data-contact><svg class="icon"><use href="#chat"/></svg><span class="zh">微信咨询</span><span class="en">Ask on WeChat</span></button>
+        <p class="zh">点开价目表查看服务项目和收费周期。有关配置或售后的问题，可以通过微信或 QQ 咨询。</p>
+        <p class="en">Open a price sheet for details. Contact us on WeChat or QQ for setup and support.</p>
+        <button class="contact-link" data-contact><svg class="icon"><use href="#chat"/></svg><span class="zh">联系我们</span><span class="en">Contact us</span></button>
         <p class="fine zh">价目表由 AI Studio 提供。官方订阅价格请以 <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude</a> 和 <a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener">ChatGPT</a> 官网为准。</p>
         <p class="fine en">These are AI Studio service fees. See <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude</a> and <a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener">ChatGPT</a> for official subscription prices.</p>
       </div>
@@ -179,14 +195,9 @@
 
   <dialog id="contact" class="panel" aria-labelledby="contact-title">
     <button class="close" data-close aria-label="关闭联系窗口" data-label="Close contact window"><svg class="icon"><use href="#close"/></svg></button>
-    <h2 id="contact-title"><span class="zh">微信咨询</span><span class="en">Contact us</span></h2>
-    <p class="zh">在微信中添加好友，告诉我们你正在使用 Claude 还是 ChatGPT，以及遇到了什么问题。</p>
-    <p class="en">Add us on WeChat and tell us what you need help with in Claude or ChatGPT.</p>
-    <div class="wechat">
-      <span><span class="zh">微信号</span><span class="en">WeChat ID</span></span>
-      <strong id="wxid">hi001ai</strong>
-    </div>
-    <button class="primary" data-copy="#wxid"><svg class="icon"><use href="#copy"/></svg><span class="zh">复制微信号</span><span class="en">Copy WeChat ID</span></button>
+    <h2 id="contact-title"><span class="zh">联系方式</span><span class="en">Contact us</span></h2>
+    <p class="zh">复制下方账号，在微信或 QQ 中添加好友，咨询使用方法、价格或售后服务。</p>
+    <p class="en">Copy an ID and add us on WeChat or QQ to ask about pricing, setup, or support.</p>
     <div class="feedback" role="status"></div>
   </dialog>
 </body>

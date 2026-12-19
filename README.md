@@ -24,7 +24,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 ## 维护
 
-- `index.html` 包含首页、服务价目、联系窗口和阅读器结构。联系窗口的微信号也是复制时的来源。
+- `index.html` 包含首页、服务价目、联系窗口和阅读器结构。更新联系方式时，只需修改首页 `.contact-list` 中的微信号和 QQ 号。联系窗口会自动沿用这两个账号，点击账号即可复制。
 - `lessons.js` 包含中英文课程、示例提示词、追问和帮助链接。`app.js` 负责交互，`styles.css` 负责排版和翻页效果。
 - `assets/reading-club-*.txt` 和 `assets/sales.csv` 是虚构的练习数据。
 - `assets/claude-service.svg` 和 `assets/chatgpt-service.svg` 按提供的两张海报重排为矢量图。修改报价时，请同步更新图中的内容、SVG 描述、首页 `.prices` 和价目表下的中英文 `.transcript` 说明。海报展示 AI Studio 服务报价，官方订阅价格以各平台官网为准。

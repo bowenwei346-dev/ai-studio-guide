@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151514">
-  <title>Claude 与 ChatGPT 使用指南 · AI Studio</title>
-  <meta name="description" content="跟着 6 节双语实操课学习 Claude 和 ChatGPT。练习读文档、改邮件、制作互动卡片、整理会议记录、分析表格和联网查证。附可复制的提示词和一对一服务价目表。">
+  <title>Claude 使用指南 · AI Studio</title>
+  <meta name="description" content="Claude 使用指南涵盖网络防护、账号与订阅、费用和常见问题。核对使用环境，试算首月和每月费用，了解配置与售后流程。">
   <link rel="icon" href="assets/studio.svg" type="image/svg+xml">
   <link rel="preload" href="assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=c0c23373">
-  <script src="lessons.js" defer></script>
-  <script src="app.js?v=bc733f8f" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3795b363">
+  <script src="guide.js?v=a6ef4baa" defer></script>
+  <script src="chapters.js?v=0c880a1e" defer></script>
+  <script src="app.js?v=c4cfc569" defer></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -23,13 +24,19 @@
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
     <symbol id="chat" viewBox="0 0 24 24"><path d="M21.5 11.1c0 5.1-4.4 8.7-9.5 8.7q-1.7 0-3.2-.5L4 21l1.1-3.9a8 8 0 0 1-2.6-6c0-4.8 4-8.6 9.5-8.6s9.5 3.8 9.5 8.6Z"/><path d="M8 11h.1M12 11h.1M16 11h.1" stroke-width="2.4"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M2 4q5-1 10 2 5-3 10-2v15q-5-1-10 2-5-3-10-2zM12 6v15"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3.5v6c0 5.2-3.8 8.4-8 10.5-4.2-2.1-8-5.3-8-10.5v-6Z"/><path d="m8.5 11.5 2.5 2.6 4.8-5"/></symbol>
+    <symbol id="computer" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2M10 5h4"/></symbol>
+    <symbol id="receipt" viewBox="0 0 24 24"><path d="m5 2 3.5 2L12 2l3.5 2L19 2v20l-3.5-2-3.5 2-3.5-2L5 22zM9 9h6m-6 5h6"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   </svg>
 
   <header class="wrap mast">
     <a class="brand" href="#top"><img src="assets/studio.svg" width="32" height="32" alt="">AI Studio</a>
     <nav class="menu" aria-label="主导航" data-label="Navigation">
-      <a href="#services"><span class="zh">服务价目</span><span class="en">Pricing</span></a>
+      <a href="#services"><span class="zh"><span class="nav-full">服务</span>价目</span><span class="en">Pricing</span></a>
+      <button class="faq-link" data-chapter="3" aria-haspopup="dialog"><span class="zh"><span class="nav-full">常见问题</span><span class="nav-brief">问答</span></span><span class="en">FAQ</span></button>
       <button class="language" data-language aria-label="Switch to English"><svg class="icon"><use href="#world"/></svg><span class="zh">EN</span><span class="en">中文</span></button>
       <button class="contact-link" data-contact><svg class="icon"><use href="#chat"/></svg><span class="zh">联系我们</span><span class="en">Contact</span></button>
     </nav>
@@ -38,9 +45,9 @@
   <main>
     <section class="wrap hero" aria-labelledby="title">
       <div class="intro">
-        <div class="eyebrow"><i></i><span class="zh">AI 实操手册</span><span class="en">AI FIELD GUIDE</span></div>
-        <h1 id="title"><span class="names">Claude <em>&amp;</em> ChatGPT</span>
-          <span class="zh">使用指南</span><span class="en">A practical guide</span>
+        <div class="eyebrow"><i></i><span class="zh">账号防护与订阅</span><span class="en">ACCOUNT &amp; SUBSCRIPTION</span></div>
+        <h1 id="title"><span class="name">Claude</span>
+          <span class="zh">使用指南</span><span class="en">Field guide</span>
         </h1>
         <div class="quick-contact" role="group" aria-label="联系方式" data-label="Contact details">
           <div class="contact-caption">
@@ -61,33 +68,21 @@
           </div>
         </div>
         <div class="actions">
-          <button class="primary" data-lesson="0"><span class="zh">翻开指南</span><span class="en">Start reading</span><svg class="icon"><use href="#arrow"/></svg></button>
-          <button class="secondary" data-index><svg class="icon"><use href="#list"/></svg><span class="zh">课程目录</span><span class="en">Contents</span></button>
+          <button class="primary" aria-haspopup="dialog" data-chapter="0"><span class="zh">翻开指南</span><span class="en">Start reading</span><svg class="icon"><use href="#arrow"/></svg></button>
+          <button class="secondary" aria-haspopup="dialog" data-index><svg class="icon"><use href="#list"/></svg><span class="zh">指南目录</span><span class="en">Contents</span></button>
         </div>
       </div>
 
       <div class="desk">
-        <div class="books">
-          <button class="volume claude" data-lesson="0" aria-haspopup="dialog" aria-label="翻开 Claude 使用指南" data-label="Open the Claude guide">
+        <div class="book-stage">
+          <button class="volume claude" data-chapter="0" aria-haspopup="dialog" aria-label="翻开 Claude 使用指南" data-label="Open the Claude guide">
             <span class="binding">
               <span class="ribbon"></span>
               <span class="paper"></span>
               <span class="cover">
-                <span class="cap"><span>AI STUDIO</span><span>VOL. 01</span></span>
+                <span class="cap"><span>AI STUDIO</span><span>FIELD GUIDE</span></span>
                 <span class="book-title">Claude</span>
                 <span class="book-icon"><img src="assets/claude.svg" alt="" width="350" height="225"></span>
-                <span class="imprint"><span class="zh">使用指南</span><span class="en">Field guide</span><svg class="icon"><use href="#up-right"/></svg></span>
-              </span>
-            </span>
-          </button>
-          <button class="volume chatgpt" data-lesson="3" aria-haspopup="dialog" aria-label="翻开 ChatGPT 使用指南" data-label="Open the ChatGPT guide">
-            <span class="binding">
-              <span class="ribbon"></span>
-              <span class="paper"></span>
-              <span class="cover">
-                <span class="cap"><span>AI STUDIO</span><span>VOL. 02</span></span>
-                <span class="book-title">ChatGPT</span>
-                <span class="book-icon"><img src="assets/openai.svg" alt="" width="24" height="24"></span>
                 <span class="imprint"><span class="zh">使用指南</span><span class="en">Field guide</span><svg class="icon"><use href="#up-right"/></svg></span>
               </span>
             </span>
@@ -96,18 +91,18 @@
       </div>
 
       <div role="group" class="prices" aria-label="AI Studio 一对一服务价目" data-label="AI Studio service prices">
-        <a href="assets/claude-service.svg" class="price-link" data-price="Claude" aria-haspopup="dialog">
+        <a href="assets/claude-service.svg?v=895f3b28" class="price-link" data-price="Claude" aria-haspopup="dialog">
           <span class="price-title">
             <img src="assets/claude.svg" width="28" height="18" alt="">Claude
             <span class="price-detail"><span class="zh">服务价目</span><span class="en">Pricing</span><svg class="icon"><use href="#up-right"/></svg></span>
           </span>
           <span class="rate">
-            <span class="zh">环境远程搭建</span><span class="en">Remote setup</span>
-            <strong>¥130<small class="zh">/次</small><small class="en"> once</small></strong>
+            <span class="zh">网络环境</span><span class="en">Network</span>
+            <strong>¥900<small class="zh">/月</small><small class="en">/mo</small></strong>
           </span>
           <span class="rate">
-            <span class="zh">美国住宅家宽</span><span class="en">US home internet</span>
-            <strong>¥128<small class="zh">/月</small><small class="en">/mo</small></strong>
+            <span class="zh">远程配置</span><span class="en">Setup</span>
+            <strong>¥100<small class="zh">/半小时</small><small class="en">/30 min</small></strong>
           </span>
         </a>
         <a href="assets/chatgpt-service.svg" class="price-link" data-price="ChatGPT" aria-haspopup="dialog">
@@ -129,18 +124,19 @@
       <div class="service-intro">
         <div class="eyebrow"><i></i><span class="zh">一对一支持</span><span class="en">PERSONAL SUPPORT</span></div>
         <h2 id="service-title"><span class="zh">服务价目</span><span class="en">Service pricing</span></h2>
-        <p class="zh">点开价目表查看服务项目和收费周期。有关配置或售后的问题，可以通过微信或 QQ 咨询。</p>
-        <p class="en">Open a price sheet for details. Contact us on WeChat or QQ for setup and support.</p>
+        <p class="zh">Claude 的网络环境按月付费，远程配置按实际用时计费。订阅费另付，由你在 iPhone 上直接支付给 Apple。</p>
+        <p class="en">Claude network access is billed monthly. Remote setup is billed by time. Pay Apple separately for your subscription on your iPhone.</p>
+        <button class="estimate-link" data-chapter="2" data-estimate aria-haspopup="dialog"><span class="zh">试算 Claude 费用</span><span class="en">Estimate Claude costs</span><svg class="icon"><use href="#arrow"/></svg></button>
         <button class="contact-link" data-contact><svg class="icon"><use href="#chat"/></svg><span class="zh">联系我们</span><span class="en">Contact us</span></button>
-        <p class="fine zh">价目表由 AI Studio 提供。官方订阅价格请以 <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude</a> 和 <a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener">ChatGPT</a> 官网为准。</p>
-        <p class="fine en">These are AI Studio service fees. See <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude</a> and <a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener">ChatGPT</a> for official subscription prices.</p>
+        <p class="fine zh">服务价格与交付细节请在下单前向客服确认。官方订阅价格请以 <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude</a> 和 <a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener">ChatGPT</a> 官网为准。</p>
+        <p class="fine en">Confirm pricing and delivery with us before ordering. See <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude</a> and <a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener">ChatGPT</a> for official subscription prices.</p>
       </div>
       <figure>
-        <a class="poster" href="assets/claude-service.svg" data-poster="Claude" aria-label="放大 Claude 价目表" data-label="Enlarge Claude price sheet">
-          <img width="1280" height="1593" loading="lazy" src="assets/claude-service.svg" alt="Claude 一对一专属服务价目表">
+        <a class="poster" href="assets/claude-service.svg?v=895f3b28" data-poster="Claude" aria-label="放大 Claude 价目表" data-label="Enlarge Claude price sheet">
+          <img width="1280" height="1593" loading="lazy" src="assets/claude-service.svg?v=895f3b28" alt="Claude 一对一专属服务价目表">
         </a>
         <figcaption><strong>Claude</strong><button class="enlarge"><svg class="icon"><use href="#expand"/></svg><span class="zh">查看大图</span><span class="en">Enlarge</span></button></figcaption>
-        <p class="transcript"><span class="zh">环境远程搭建 ¥130，一次性付费，含后续环境更新与售后支持。美国住宅家宽 ¥128/月。</span><span class="en">Remote setup ¥130 once, including updates and support. US residential broadband ¥128/month.</span></p>
+        <p class="transcript"><span class="zh">网络环境 ¥900/月，每条专线最多 3 人共用。远程配置 ¥100/半小时，按实际时长计费。订阅费另付。</span><span class="en">Network access ¥900/month for up to three people per line. Remote setup ¥100 per 30 minutes. Subscription billed separately.</span></p>
       </figure>
       <figure>
         <a class="poster" href="assets/chatgpt-service.svg" data-poster="ChatGPT" aria-label="放大 ChatGPT 价目表" data-label="Enlarge ChatGPT price sheet">
@@ -159,14 +155,14 @@
 
   <dialog id="contents" class="panel" aria-labelledby="contents-title">
     <button class="close" data-close aria-label="关闭目录" data-label="Close contents"><svg class="icon"><use href="#close"/></svg></button>
-    <h2 id="contents-title"><span class="zh">课程目录</span><span class="en">Contents</span></h2>
+    <h2 id="contents-title"><span class="zh">指南目录</span><span class="en">Contents</span></h2>
     <div class="chapters"></div>
   </dialog>
 
   <dialog id="reader" aria-label="使用指南" data-label="Field guide">
     <div class="reader-shade" aria-hidden="true"></div>
     <div class="reading-top">
-      <button data-index><svg class="icon"><use href="#list"/></svg><span class="zh">课程目录</span><span class="en">Contents</span></button>
+      <button data-index><svg class="icon"><use href="#list"/></svg><span class="zh">指南目录</span><span class="en">Contents</span></button>
       <div>
         <button class="language" data-language aria-label="Switch to English"><svg class="icon"><use href="#world"/></svg><span class="zh">EN</span><span class="en">中文</span></button>
         <button class="close" data-close aria-label="合上指南" data-label="Close guide"><svg class="icon"><use href="#close"/></svg></button>
@@ -176,7 +172,7 @@
       <div class="spread"></div>
     </div>
     <nav class="pager" aria-label="翻页" data-label="Turn pages">
-      <button id="prev"><svg class="icon"><use href="#arrow"/></svg><span class="zh">上一课</span><span class="en">Previous</span></button>
+      <button id="prev"><svg class="icon"><use href="#arrow"/></svg><span class="zh">上一章</span><span class="en">Previous</span></button>
       <span id="progress" aria-live="polite" aria-atomic="true"></span>
       <button id="next"><span class="next-label"></span><svg class="icon"><use href="#arrow"/></svg></button>
     </nav>

@@ -19,7 +19,7 @@
   scroll-behavior: smooth;
 }
 * { box-sizing: border-box }
-body, h1, h2, h3, p, figure, ol, blockquote { margin: 0 }
+body, h1, h2, h3, h4, p, figure, ol, dl, dd { margin: 0 }
 body {
   background: radial-gradient(ellipse 54% 620px at 73% min(42svh, 460px), #393631 0, #201f1e 55%, #12121200 100%);
   isolation: isolate;
@@ -59,8 +59,9 @@ img { display: block; max-width: 100%; height: auto }
 .mast { min-height: var(--header) }
 .brand { font-weight: 670; font-size: 22px; letter-spacing: -.05em; gap: 10px }
 .brand img { width: 1.4em }
+.nav-brief { display: none }
 .menu { font-size: 15px; gap: clamp(20px, 2.6vw, 42px) }
-.menu a, .language { min-height: 42px; display: inline-flex; align-items: center }
+.menu a, .faq-link, .language { min-height: 42px; display: inline-flex; align-items: center }
 .language { gap: 7px; font-size: 14px; font-weight: 520 }
 .language .icon { width: 18px; height: 18px; stroke-width: 1.55 }
 .contact-link {
@@ -73,7 +74,7 @@ img { display: block; max-width: 100%; height: auto }
 }
 .contact-link .icon { width: 19px; height: 19px }
 
-/* The two books sit on the same desk and open at different lessons. */
+/* The stage is sized to leave the price strip visible below the guide. */
 .hero {
   --price-height: clamp(108px, 15svh, 150px);
   --top: clamp(20px, 3svh, 50px);
@@ -93,10 +94,9 @@ img { display: block; max-width: 100%; height: auto }
 .eyebrow { gap: 12px; text-transform: uppercase; color: var(--orange); font-size: 13px; font-weight: 630; letter-spacing: .16em }
 .eyebrow i { height: 2px; width: 32px; background: currentColor }
 h1 { font-size: clamp(38px, 4.8vw, 72px); letter-spacing: -.052em; line-height: 1.06; margin: 26px 0 0; font-weight: 580 }
-.names { display: block; white-space: nowrap }
-.names em { font-family: var(--serif); font-weight: 400; color: var(--orange); letter-spacing: -.05em; font-size: .94em }
+.name { display: block; font: 700 1.65em/.88 var(--serif); letter-spacing: -.065em; text-indent: -.04em }
 h1 > .zh { font-weight: 680; display: block; letter-spacing: -.05em; margin-top: .19em; font-size: 1.05em; line-height: 1.15 }
-h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var(--serif); font-style: italic; letter-spacing: -.055em; font-size: 1.04em }
+h1 > .en { display: block; margin-top: .13em; font-weight: 400; font-family: var(--serif); font-style: italic; letter-spacing: -.055em; font-size: 1.04em }
 .quick-contact { margin-top: 28px; font-size: clamp(16px, 1.26vw, 19px) }
 .contact-caption { color: var(--text); font-size: .9em; line-height: 1.5 }
 .contact-caption:has(.feedback:not(:empty)) > :not(.feedback) { display: none }
@@ -125,11 +125,11 @@ h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var
 .secondary .icon { width: 20px; height: 20px; stroke-width: 2 }
 
 .desk { display: contents }
-.books {
+.book-stage {
   position: relative;
-  width: min(100%, max(420px, var(--desk) * 1.22));
+  width: min(97%, max(290px, var(--desk) * .9), 585px);
   justify-self: center;
-  aspect-ratio: 1.22;
+  aspect-ratio: .9;
   perspective: 1700px;
   isolation: isolate;
 }
@@ -137,28 +137,20 @@ h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var
   display: block;
   position: absolute;
   aspect-ratio: .755;
-  width: 46%;
+  width: 71%;
+  left: 14.5%;
+  top: 5%;
   text-align: left;
   container-type: inline-size;
   transform-style: preserve-3d;
-  transform: rotateX(22deg) rotateY(-9deg) rotateZ(var(--turn));
+  transform: rotateX(19deg) rotateY(-11deg) rotateZ(var(--turn));
   transition: transform .55s cubic-bezier(.25,.75,.2,1);
 }
 .claude {
-  --turn: -14deg;
+  --turn: 10deg;
   --board: #ff7635;
   --edge: #ab421b;
-  --tape: #282624;
-  top: 4%;
-  left: 6%;
-}
-.chatgpt {
-  --turn: 12deg;
-  --board: #f7f5ed;
-  --edge: #b5afa4;
-  --tape: #fa6e2c;
-  right: 2%;
-  bottom: 5%;
+  --tape: #141311;
 }
 .binding, .paper, .cover, .ribbon, .cover::before, .cover::after, .binding::before {
   position: absolute;
@@ -208,16 +200,14 @@ h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var
 }
 .cover::after { content: ""; background: url("assets/grain.svg"); opacity: .56; mix-blend-mode: multiply }
 .cap { font-size: 3.45cqw; letter-spacing: .10em; font-weight: 660; padding-bottom: 4cqw; border-bottom: .36cqw solid #14120ec4 }
-.book-title { font-size: 17.3cqw; font-weight: 680; letter-spacing: -.06em; margin-top: 5cqw; line-height: 1; text-indent: -.035em }
-.claude .book-title { font-family: var(--serif); font-weight: bold; letter-spacing: -.065em; font-size: 22.6cqw; margin-top: 3cqw }
+.book-title { font-family: var(--serif); font-weight: bold; letter-spacing: -.065em; font-size: 22.6cqw; margin-top: 3cqw; line-height: 1; text-indent: -.035em }
 .book-icon { flex: 1; display: grid; place-items: center; padding-bottom: 3cqw }
-.claude .book-icon img { width: 54cqw; filter: grayscale(1) brightness(1.95) sepia(.12) }
-.chatgpt .book-icon img { width: 45cqw }
+.book-icon img { width: 54cqw; filter: grayscale(1) brightness(1.95) sepia(.12) }
 .imprint { padding-top: 4cqw; border-top: .36cqw solid #14120ec4; font-size: 4.65cqw; font-weight: 650; letter-spacing: .12em }
 .imprint .en { letter-spacing: .01em }
 .imprint .icon { stroke-width: 2.1 }
 
-/* One link per guide, with the full set of prices readable before opening it. */
+/* Price sheets are independent of the book. */
 .prices {
   grid-column: 1 / -1;
   display: grid;
@@ -275,7 +265,9 @@ h1 > .en { display: block; margin-top: .03em; font-weight: 400; font-family: var
 h2 { line-height: 1.2; letter-spacing: -.035em; font-size: clamp(28px, 3.3vw, 52px); font-weight: 620 }
 .services h2 { margin: 18px 0 24px }
 .service-intro p { color: var(--text); font-size: 16px; line-height: 1.86 }
-.service-intro .contact-link { margin-block: 26px }
+.service-intro .contact-link { display: flex; margin: 20px 0 26px }
+.estimate-link { color: var(--orange); font-size: 15px; min-height: 42px; font-weight: 550; margin-top: 8px }
+.estimate-link .icon { width: 18px; height: 18px }
 .service-intro .fine { font-size: 13px; color: #999997; line-height: 1.75 }
 .fine a { text-decoration: underline; text-underline-offset: 3px }
 .poster { display: block; overflow: hidden; position: relative; border-radius: 10px; cursor: zoom-in; transition: transform .35s }
@@ -321,20 +313,20 @@ dialog[open] { animation: appear .24s ease-out }
 .feedback { margin: 12px 0 0; line-height: 1.4; font-size: 14px }
 .feedback:empty { margin: 0 }
 #contents { width: 540px; padding-bottom: 24px }
-.chapters h3 { display: flex; gap: 9px; align-items: center; color: #eeece6; font-size: 18px; font-weight: 600; letter-spacing: -.035em; margin: 30px 0 9px }
-.chapters img { width: 24px }
-.chapters .openai { filter: invert(1); width: 21px }
+.chapters { margin-top: 20px }
+.chapter-summary { display: block; color: var(--text); font-size: 13px; margin-top: 5px; line-height: 1.45 }
 .chapters button {
   width: 100%;
   justify-content: flex-start;
-  min-height: 50px;
+  min-height: 76px;
+  padding-block: 12px;
   border-top: 1px solid #ffffff1c;
   text-align: left;
   color: #e6e5e2;
   font-size: 15px;
   gap: 16px;
 }
-.chapters small { font-size: 12px; font-variant-numeric: tabular-nums; color: #aaa9a4 }
+.chapters small { white-space: nowrap; flex: none; font-size: 14px; font-variant-numeric: tabular-nums; color: #aaa9a4 }
 .chapters .icon { margin-left: auto }
 .chapters button[aria-current] { color: var(--orange) }
 #viewer { width: min(900px, 100%); overflow: hidden }
@@ -357,7 +349,7 @@ dialog[open] { animation: appear .24s ease-out }
   --ink: #22211f;
   --page-edge: 0 2px #aba79d, 0 4px #ece9df, 0 6px #aea99f, 0 9px #38332e;
 }
-#reader[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: none }
+#reader[open] { height: min(calc(100dvh - 10px), 842px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: none }
 #reader::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none }
 .reader-shade {
   position: fixed;
@@ -430,6 +422,7 @@ dialog[open] { animation: appear .24s ease-out }
 .reader-scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: #ffffff50 transparent; overscroll-behavior: contain; padding: 2px 5px 12px }
 .reader-scroll.roomy:has(.turn) { overflow: visible }
 .spread {
+  min-height: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   touch-action: pan-y pinch-zoom;
@@ -445,7 +438,7 @@ dialog[open] { animation: appear .24s ease-out }
   color: var(--ink);
   display: flex;
   flex-direction: column;
-  min-height: clamp(472px, 62svh, 650px);
+  min-height: 0;
   padding: clamp(32px, 5svh, 60px) var(--gutter);
   font-size: clamp(15px, 1.12vw, 17px);
   line-height: 1.7;
@@ -457,41 +450,100 @@ dialog[open] { animation: appear .24s ease-out }
 .practice::after { transform: scaleX(-1) }
 .section-label { font-size: 14px; display: flex; align-items: center; gap: 10px; font-weight: 600; color: #4e4a44; letter-spacing: .025em }
 .section-label img { height: 22px; width: auto }
-.section-label img.openai { height: 23px }
 .section-label small { font-size: 13px; margin-left: auto; font-weight: 500; color: #726d66; letter-spacing: .04em; font-variant-numeric: tabular-nums }
 .page h2 { font-size: clamp(27px, 2.35vw, 36px); line-height: 1.25; margin: clamp(22px, 3.1svh, 36px) 0 22px; text-wrap: balance }
-.page h2:focus { outline: none }
-.sample { font-size: 14px; margin: -10px 0 20px; align-self: flex-start }
-.page ol { display: grid; gap: 17px; list-style: none; counter-reset: step; padding: 0; margin-bottom: 28px }
-.page li { display: flex; align-items: flex-start; gap: 13px; color: #44413b }
-.page li::before {
+.page h2:focus, .page .section-label:focus { outline: none }
+/* Chapter content */
+.page-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: auto; padding-top: 13px; border-top: 1px solid #26231c29 }
+.page-links a, .page-links button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; color: #913610; font-size: 14px; font-weight: 550; text-align: left }
+.page-links a { color: #60594e; text-decoration: underline; text-underline-offset: .23em }
+.page-links .icon { width: 16px; height: 16px }
+.practice .section-label { color: #973e14; font-size: 18px; letter-spacing: -.01em }
+.practice .section-label > .icon { width: 23px; height: 23px }
+.page p { color: #48433c; text-wrap: pretty }
+.step-list { display: grid; gap: 18px; list-style: none; counter-reset: step; padding: 0; margin-bottom: 24px }
+.practice .step-list { margin-top: 24px }
+.step-list li { display: flex; align-items: flex-start; gap: 14px }
+.step-list h3, .fee-list h3 { font-size: 1.05em; font-weight: 640; line-height: 1.45 }
+.step-list p, .fee-list p { margin-top: 4px; font-size: .95em }
+.step-list li::before {
   counter-increment: step;
-  content: counter(step);
-  width: 23px;
-  height: 23px;
-  background-color: #e6e1d6;
-  color: #4b443b;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 580;
-  line-height: 23px;
+  content: counter(step, decimal-leading-zero);
+  border-bottom: 2px solid #ec7a43;
+  color: #a5441a;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 620;
   flex-shrink: 0;
-  margin-top: .21em;
-  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
 }
-.sample, .open-tool { text-decoration: underline; text-underline-offset: .24em; font-weight: 570; color: #953709 }
-.page-links { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 15px; border-top: 1px solid #26231c29 }
-.page-links a { display: inline-flex; gap: 5px; align-items: center; min-height: 32px; font-size: 14px }
-.page-links .icon { width: 15px; height: 15px }
-.help { color: #655f57 }
-.practice .section-label { color: #973e14 }
-.practice blockquote { font-size: clamp(17px, 1.33vw, 21px); line-height: 1.76; letter-spacing: -.01em; white-space: pre-line; margin: clamp(22px, 3.1svh, 36px) 0 21px; text-wrap: pretty }
-.practice .follow { border-left: 3px solid var(--orange); color: #514b43; padding-left: 16px; margin: 6px 0 28px; font-size: .95em }
-.follow b { font-weight: 630; color: #25221e; display: block; margin-bottom: 3px }
-.copy-group { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 21px; margin-top: auto }
-.copy-prompt { min-height: 46px; gap: 10px; border-radius: 30px; background: #22211e; color: #fff; font-weight: 530; font-size: 15px; padding: 0 21px }
-.copy-follow { font-size: 14px; min-height: 44px; color: #615345; text-decoration: underline; text-underline-offset: 4px }
-.practice .feedback { color: #3a5142 }
+.route { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 30px 0; padding: 24px 6%; background: #f6efe3; border-radius: 8px }
+.route > span { display: grid; justify-items: center; gap: 10px; font-weight: 550; font-size: .86em; color: #43382c }
+.route > .icon { width: 20px; color: #96866e }
+.route span .icon { width: 30px; height: 30px; stroke-width: 1.55 }
+.route span:nth-child(3) .icon { color: #b24b17 }
+.route img { width: 42px; height: 30px; object-fit: contain }
+.section-row, .duration, .totals > div, .account-details > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px }
+.check-count { color: #844322; font-size: .9em; font-weight: 600; font-variant-numeric: tabular-nums }
+.checklist { margin: 8px 0 20px }
+.page label { display: flex; gap: 11px; align-items: center; cursor: pointer; color: #38332c; min-height: 40px; font-size: .95em; padding-block: 5px }
+.checklist label { border-bottom: 1px solid #382c191c; min-height: 46px }
+.page input[type=checkbox] { flex-shrink: 0; width: 18px; height: 18px; margin: 0; accent-color: #a34316; color-scheme: light; cursor: pointer }
+.page .note { border-left: 3px solid var(--orange); padding-left: 14px; color: #5c554c; font-size: .9em; line-height: 1.65 }
+.account-details { padding-inline: 18px; margin-block: 20px; background: #ebe6da; border-radius: 8px }
+.account-details > div { padding-block: 11px; font-size: .95em }
+.account-details > div + div { border-top: 1px solid #26231c20 }
+.account-details dt { color: #61594c }
+.account-details dd { font-weight: 570; text-align: right }
+.note:has(+ .page-links) { margin-bottom: 22px }
+.fee-list { margin-bottom: 22px }
+.fee-list > div + div { border-top: 1px solid #26231c29; padding-top: 15px; margin-top: 15px }
+.fee-list b { color: #96380b; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right }
+.estimator { margin-top: 18px; font-size: .94em }
+.duration, .stepper { display: flex; align-items: center }
+.duration b { display: block; font-weight: 600 }
+.setup-price { color: #8f4117; font-size: .93em; font-weight: 580 }
+.stepper { border: 1px solid #c9c1b1; border-radius: 40px }
+.stepper button { width: 38px; height: 38px; border-radius: 50% }
+.hours { min-width: 4.7em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums }
+.extras { border: 0; padding: 0; min-width: 0; margin: 18px 0 15px }
+.extras legend { padding: 0; color: #665c50; font-size: .94em; margin-bottom: 4px }
+.extras span { margin-left: auto; font-variant-numeric: tabular-nums }
+.plans { display: flex; gap: 8px }
+.plans button { gap: 5px; flex: 1; padding: 9px 0; border: 1px solid #c9c1b1; border-radius: 7px; font-weight: 530; font-size: .94em }
+.plans button[aria-pressed=true] { background: #fff0de; border-color: #b15320; color: #88320b }
+.totals { margin-top: 20px; padding: 13px 18px; color: #fff; background: #2e2a25; border-radius: 8px; font-variant-numeric: tabular-nums }
+.totals strong { font-size: 1.06em; font-weight: 560; color: #f8f4e9; white-space: nowrap }
+.totals > div:first-child strong { color: #ffae7f; font-size: 1.28em }
+.totals > div + div { margin-top: 6px; color: #d3c9bf; font-size: .93em }
+.page .estimate-note { margin-top: 12px; font-size: 13px; line-height: 1.55; color: #645c50 }
+/* One index and one selected answer on desktop. */
+.faq-page { padding-block: clamp(26px, 3.6svh, 42px) }
+.faq-page h2 { margin-block: 13px 12px; font-size: clamp(24px, 2vw, 32px) }
+.categories { display: flex; flex-wrap: wrap; gap: 2px clamp(10px, 1.45vw, 24px); margin-bottom: 8px }
+.categories button { font-size: 14px; min-height: 35px; color: #625747; border-bottom: 2px solid transparent }
+.categories button[aria-pressed=true] { border-color: #d3591a; color: #96390e; font-weight: 600 }
+.questions > button {
+  width: 100%;
+  min-height: clamp(35px, 4.8svh, 46px);
+  text-align: left;
+  border-top: 1px solid #55473226;
+  justify-content: flex-start;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.42;
+  padding: 6px 0;
+  gap: 12px;
+}
+.questions small { flex: none; min-width: 1.4em; white-space: nowrap; color: #73685a; font-variant-numeric: tabular-nums; font-size: 12px }
+.questions .icon { margin-left: auto; width: 16px; height: 16px }
+.questions [aria-pressed=true], .questions [aria-expanded=true] { color: #96390e; font-weight: 620 }
+.questions [aria-expanded=true] .icon { transform: rotate(45deg) }
+.answer-area, .answer-area .answer { display: flex; flex-direction: column; flex: 1 }
+.question-number { display: flex; align-items: center; gap: 16px; margin-top: 9px; color: #984119; font: 600 56px/1 var(--serif) }
+.question-number span { font: 550 14px/1.4 Inter, sans-serif }
+.answer h3 { margin: 22px 0; font-size: clamp(23px, 1.9vw, 30px); line-height: 1.4; letter-spacing: -.03em; text-wrap: balance }
+.answer p { margin-bottom: 16px }
+.answer p:last-of-type { margin-bottom: 26px }
 .pager { display: flex; align-items: center; justify-content: center; gap: 26px; padding: 20px 0 24px }
 .pager button { border: 1px solid var(--line); border-radius: 30px; height: 44px; min-width: 110px; padding: 0 17px; font-size: 14px }
 #prev .icon { transform: rotate(180deg) }
@@ -507,15 +559,16 @@ dialog[open] { animation: appear .24s ease-out }
 
 @media (hover: hover) and (pointer: fine) {
   .primary:hover { background-color: #ff9b6a; transform: translateY(-2px) }
-  .menu a:hover, .language:hover, .secondary:hover, .price-link:hover .price-detail, footer > a:hover, .enlarge:hover, .chapters button:hover, .reading-top > button:hover, #zoom:hover { color: var(--orange) }
+  .menu a:hover, .faq-link:hover, .language:hover, .secondary:hover, .price-link:hover .price-detail, footer > a:hover, .enlarge:hover, .chapters button:hover, .reading-top > button:hover, #zoom:hover { color: var(--orange) }
+  .estimate-link:hover { color: #ffab83 }
   .price-link:hover .price-detail .icon { transform: translate(2px,-2px) }
   .contact-link:hover, .close:hover, .pager button:not(:disabled):hover { background-color: #ffffff15; border-color: #ffffff70 }
   .contact-item:hover .copy-id, .contact-item:focus-visible .copy-id { color: var(--orange) }
   #contact .contact-item:hover { background: #080807 }
-  .volume:hover { transform: translateY(-5%) rotateX(13deg) rotateY(-5deg) rotateZ(calc(var(--turn) * .8)) }
+  .volume:hover { transform: translateY(-3.5%) rotateX(12deg) rotateY(-6deg) rotateZ(calc(var(--turn) * .8)) }
   .poster:hover { transform: translateY(-5px) }
-  .copy-prompt:hover { background: #46433e }
-  .page a:hover { color: #af4616 }
+  .page a:hover, .page-links button:hover, .categories button:hover, .questions > button:hover { color: #a93b0a }
+  .stepper button:not(:disabled):hover, .plans button:hover { background: #f5e7d5 }
 }
 @media (max-width: 1100px) {
   .wrap { width: 90% }
@@ -529,6 +582,7 @@ dialog[open] { animation: appear .24s ease-out }
   .primary { gap: 14px; padding-inline: 22px }
 }
 @media (max-width: 980px) {
+  #reader[open] { height: min(100dvh, 920px) }
   .hero { --price-height: 164px }
   .prices { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; padding-block: 20px }
   .price-link, .price-link + .price-link { display: grid; gap: 9px; padding-block: 0; align-content: start }
@@ -572,6 +626,7 @@ dialog[open] { animation: appear .24s ease-out }
   }
   .intro { text-align: center }
   h1 { font-size: clamp(32px, 9.8vw, 60px); margin-top: 13px }
+  .name { font-size: 1.42em }
   .eyebrow { font-size: 12px; gap: 9px }
   .intro .eyebrow::after { content: ""; height: 2px; width: 24px; background: currentColor }
   .eyebrow i { width: 24px }
@@ -588,7 +643,7 @@ dialog[open] { animation: appear .24s ease-out }
     display: grid;
     place-items: center;
   }
-  .books { width: clamp(172px, 122cqh, min(97%, 510px)); margin-right: 2% }
+  .book-stage { width: clamp(130px, 90cqh, min(89%, 410px)) }
   .prices { min-height: 0; padding: 20px 0 }
   .price-link { padding-right: 3vw }
   .price-link + .price-link { padding-left: 3vw }
@@ -600,28 +655,41 @@ dialog[open] { animation: appear .24s ease-out }
   .panel { padding: 28px 24px }
   .panel h2 { font-size: 24px }
   .panel .close { top: 19px; right: 17px }
-  .chapters h3 { margin-top: 24px }
   .chapters button { font-size: 14px; min-height: 48px; gap: 13px }
   #reader { width: 100%; max-width: 100%; --gutter: clamp(23px, 5.6vw, 40px) }
   .reading-top { padding: 8px 6% }
   .reader-scroll { padding-inline: 3.6% }
-  .spread { display: block }
+  #reader[open] { height: 100dvh }
+  .spread { display: block; min-height: 0 }
   .page { min-height: 0; padding: 26px var(--gutter); border-radius: 6px 6px 0 0 }
   .page::after { display: none }
   .page h2 { font-size: clamp(24px, 5vw, 32px); margin-block: 18px }
   .page-links { padding-top: 10px; margin-top: 0 }
-  .page ol { gap: 12px; margin-bottom: 20px }
+  .route { padding: 18px 12px; margin: 22px 0 }
+  .route > span { text-align: center; font-size: 13px }
+  .route > .icon { width: 15px }
+  .faq-page.steps { border-radius: 6px }
+  .spread:has(.faq-page) { display: flex; flex-direction: column; min-height: 100% }
+  .spread .faq-page.steps { flex: 1 }
+  .faq-page.practice { display: none }
+  .categories { justify-content: space-between; gap: 4px 8px }
+  .categories button { font-size: 13px }
+  .questions > button { min-height: 47px }
+  .questions .answer { padding: 5px 0 12px; font-size: 14px }
+  .questions .answer p { margin-bottom: 10px }
+  .questions .page-links { border: 0; padding-top: 0 }
+  .plans button { flex-direction: column; gap: 0; line-height: 1.5; padding-block: 6px }
+  .step-list { gap: 14px; margin-bottom: 20px }
   .practice { border-top: 1px dashed #cdbfaf; border-radius: 0 0 6px 6px }
-  .practice blockquote { margin-block: 16px; font-size: 16px }
-  .practice .follow { margin-bottom: 22px }
-  .copy-group { gap: 4px 14px }
-  .copy-prompt { padding-inline: 15px; font-size: 14px; gap: 7px }
   .pager { gap: 18px; padding: 8px 0 max(14px, env(safe-area-inset-bottom)) }
   .pager button { min-width: 92px; gap: 5px; padding: 0 14px }
   .under, .turn { display: none }
   .reader-scroll.roomy:has(.turn) { overflow: auto }
 }
 @media (max-width: 560px) {
+  .nav-full { display: none }
+  .nav-brief { display: inline }
+  .menu { gap: 14px }
   .price-link, .price-link + .price-link { gap: 8px }
   .price-title { font-size: 16px; gap: 7px; margin-bottom: 6px }
   .price-detail { color: var(--orange) }
@@ -633,6 +701,13 @@ dialog[open] { animation: appear .24s ease-out }
   .rate small { font-size: 12px; margin-left: 1px }
 }
 @media (max-width: 410px) {
+  .stepper button { width: 33px; height: 36px }
+  .hours { min-width: 4em }
+  .categories button { font-size: 12px }
+  .fee-list .section-row { font-size: 14px }
+  .totals { padding-inline: 12px }
+  .totals > div:first-child strong { font-size: 1.13em }
+  .account-details { padding-inline: 12px }
   .brand { font-size: 16px }
   .menu { gap: 13px }
   .menu .language .icon { display: none }
@@ -658,8 +733,6 @@ dialog[open] { animation: appear .24s ease-out }
   .chapters button { gap: 8px }
   .viewer-top h2 { font-size: 16px }
   .viewer-top div { gap: 12px }
-  .copy-prompt, .copy-follow { font-size: 13px }
-  .copy-prompt { padding-inline: 12px }
 }
 @media (max-width: 760px) and (max-height: 734px) {
   :root { --header: 58px }

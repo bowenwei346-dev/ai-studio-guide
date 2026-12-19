@@ -15,17 +15,13 @@
   }
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
   const number = n => String(n).padStart(2, "0");
-  const tools = {
-    Claude: { site: "https://claude.ai/new", logo: "claude" },
-    ChatGPT: { site: "https://chatgpt.com/", logo: "openai" }
-  };
 
   let current = 0;
   let lang = "zh";
-  let deskBook;
+  const deskBook = $(".volume");
   let motion;
   const translate = (zh, en) => lang === "zh" ? zh : en;
-  const mark = product => `<img class="${tools[product].logo}" src="assets/${tools[product].logo}.svg" alt="">`;
+  const view = createChapterView({ spread, icon, number, t: translate, narrow });
 
   // Keep both contact surfaces in sync without repeating the account IDs.
   $("#contact .feedback").before($(".quick-contact .contact-list").cloneNode(true));
@@ -35,7 +31,7 @@
     lang = value === "en" ? "en" : "zh";
     $(".quick-contact .feedback").textContent = "";
     document.documentElement.lang = translate("zh-CN", "en");
-    document.title = translate("Claude 与 ChatGPT 使用指南 · AI Studio", "A practical guide to Claude & ChatGPT · AI Studio");
+    document.title = translate("Claude 使用指南 · AI Studio", "Claude field guide · AI Studio");
     document.querySelectorAll("[data-language]").forEach(button => {
       button.ariaLabel = translate("Switch to English", "切换到中文");
     });
@@ -46,66 +42,37 @@
     document.querySelectorAll(".poster").forEach(link => {
       link.querySelector("img").alt = link.dataset.poster + translate(" 一对一专属服务价目表", " service prices");
     });
-    if (reader.open) renderLesson();
+    if (reader.open) renderChapter();
     try { localStorage.setItem("lang", document.documentElement.lang); } catch {}
   }
 
   function openContents() {
     motion?.finish();
-    $(".chapters").innerHTML = Object.keys(tools).map(product => {
-      const rows = lessons.map((lesson, index) => {
-        if (lesson.product !== product) return "";
-        const active = reader.open && current === index ? 'aria-current="page"' : "";
-        return `<button data-lesson="${index}" ${active}>
-          <small>${number(index + 1)}</small>${lesson[lang].title}${icon("arrow")}
-        </button>`;
-      }).join("");
-      return `<h3>${mark(product)}${product}</h3>${rows}`;
+    $(".chapters").innerHTML = guide[lang].chapters.map(([title, subtitle], index) => {
+      const active = reader.open && current === index ? 'aria-current="page"' : "";
+      return `<button data-chapter="${index}" ${active}>
+        <small>${number(index + 1)}</small>
+        <span>${title}<span class="chapter-summary">${subtitle}</span></span>
+        ${icon("arrow")}
+      </button>`;
     }).join("");
     contents.showModal();
     contents.scrollTop = 0;
   }
 
-  function renderLesson(direction = 0) {
+  function renderChapter(direction = 0, question) {
     motion?.finish();
-    const lesson = lessons[current];
-    const { product, help } = lesson;
-    const { title, steps, prompt, follow, sample } = lesson[lang];
-    const download = sample ? `<a class="sample" href="${sample[0]}" download>${sample[1]}</a>` : "";
-    const support = help ? `<a class="help" href="${help}" target="_blank" rel="noopener">${translate("官方帮助", "Official help")}${icon("up-right")}</a>` : "";
+    const copy = guide[lang];
     const [oldLeft, oldRight] = spread.children;
-
-    spread.innerHTML = `
-      <section class="page steps">
-        <div class="section-label">${mark(product)}${product}
-          <small>${translate(`第 ${number(current + 1)} 课`, `Lesson ${number(current + 1)}`)}</small>
-        </div>
-        <h2 tabindex="-1">${title}</h2>
-        <ol>${steps.map(text => `<li>${text}</li>`).join("")}</ol>
-        ${download}
-        <div class="page-links">
-          <a class="open-tool" href="${tools[product].site}" target="_blank" rel="noopener">${translate("打开", "Open")} ${product}${icon("up-right")}</a>
-          ${support}
-        </div>
-      </section>
-      <section class="page practice">
-        <h3 class="section-label">${icon("book")}${translate("示例提示词", "Example prompt")}</h3>
-        <blockquote>${prompt}</blockquote>
-        <div class="follow"><b>${translate("接着问", "Follow up")}</b><span>${follow}</span></div>
-        <div class="copy-group">
-          <button class="copy-prompt" data-copy="blockquote">${icon("copy")}${translate("复制提示词", "Copy prompt")}</button>
-          <button class="copy-follow" data-copy=".follow span">${translate("复制追问", "Copy follow-up")}</button>
-        </div>
-        <div class="feedback" role="status"></div>
-      </section>`;
-
+    view.render(copy, current, question);
     $(".reader-scroll").scrollTop = 0;
     $("#prev").disabled = current === 0;
-    $("#progress").textContent = `${number(current + 1)} / ${number(lessons.length)}`;
-    const last = current === lessons.length - 1;
-    $(".next-label").textContent = last ? translate("合上", "Close") : translate("下一课", "Next");
+    $("#progress").textContent = `${number(current + 1)} / ${number(copy.chapters.length)}`;
+    const last = current === copy.chapters.length - 1;
+    $(".next-label").textContent = last ? translate("合上", "Close") : translate("下一章", "Next");
     $("#next use").setAttribute("href", last ? "#close" : "#arrow");
-    reader.ariaLabel = `${product} · ${title}`;
+    reader.ariaLabel = `Claude · ${copy.chapters[current][0]}`;
+    if (current === 3 && narrow.matches && reader.open) view.revealQuestion();
 
     if (!direction || reduceMotion.matches) return;
     if (narrow.matches) {
@@ -165,7 +132,7 @@
     const scroller = $(".reader-scroll");
     const frame = scroller.getBoundingClientRect();
     const sheet = spread.getBoundingClientRect();
-    const single = getComputedStyle(spread).display === "block";
+    const single = narrow.matches;
     const w = single ? sheet.width : sheet.width / 2;
     const left = sheet.right - w;
     const top = Math.max(sheet.top, frame.top);
@@ -196,14 +163,14 @@
     const coverHeight = w * pose.height / pose.width;
     flight.style.setProperty("--cover-height", `${coverHeight}px`);
     flight.style.setProperty("--cover-scale", h / coverHeight);
-    flight.classList.add(deskBook.classList.contains("claude") ? "claude" : "chatgpt");
+    flight.classList.add("claude");
     const binding = deskBook.querySelector(".binding").cloneNode(true);
     const cover = binding.cloneNode(false);
     cover.append(binding.querySelector(".cover"));
     find(".binding-base").append(binding);
     find(".cover-front .jacket").append(cover);
 
-    // Use the visible part of the lesson, even when closing a scrolled page.
+    // Use the visible part of the chapter, even when closing a scrolled page.
     function print(face, pages) {
       const copy = document.createElement("div");
       copy.className = "facsimile";
@@ -237,13 +204,15 @@
       return `translate3d(${eyeX - cx}px,${eyeY - cy}px,0) perspective(${depth})
         translate3d(${x - eyeX}px,${y - eyeY}px,0) ${turn}`;
     }
+    const depth = single ? "2050px" : "3400px";
     const cameraMove = track(camera, [
       { transform: view(pose.x, pose.y, pose.eyeX, pose.eyeY, pose.depth, pose.turn) },
-      { transform: view(cx, cy, single ? cx : left, cy, "2050px", "matrix(1,0,0,1,0,0)") }
+      { transform: view(cx, cy, single ? cx : left, cy, depth, "matrix(1,0,0,1,0,0)") }
     ], "cubic-bezier(.35,.02,.21,1)");
     const sx = pose.width / w;
     const sy = pose.height / h;
-    const lift = Math.min(1.25, 1 / sx, 1 / sy);
+    // Leave headroom for the top corner as the full-size cover swings forward.
+    const lift = Math.min(1.25, innerHeight * .585 / pose.height, 1 / sx, 1 / sy);
     track(find(".moving-book"), [
       { transform: `scale3d(${sx},${sy},${sx})`, easing: "cubic-bezier(.35,.02,.68,.55)" },
       { transform: `scale3d(${sx * lift},${sy * lift},${sx * lift})`, offset: .34, easing: "cubic-bezier(.23,.36,.2,1)" },
@@ -266,7 +235,7 @@
     track(find(".cover-front"), [
       { opacity: 1, easing: "step-end" }, { opacity: 0, offset: .348 }, { opacity: 0 }
     ]);
-    // Keep the two volumes in their original stacking order during pickup.
+    // Hand off the cover at its original position during pickup.
     track(deskBook, [{ opacity: 1 }, { opacity: 1, offset: .035 }, { opacity: 0, offset: .09 }, { opacity: 0 }]);
     track(flight, [
       { opacity: 0 }, { opacity: 1, offset: .07 },
@@ -320,40 +289,43 @@
     else flyBook(bookPose(), true);
   }
 
-  function openLesson(index) {
+  function openChapter(index, { question = 0, estimate = false } = {}) {
     contents.close();
-    current = index;
     const opening = !reader.open;
-    if (opening) deskBook = $(`.volume.${lessons[index].product.toLowerCase()}`);
     const pose = opening && bookPose();
-    renderLesson();
-    if (opening) {
-      reader.showModal();
-      flyBook(pose);
+    const direction = opening ? 0 : Math.sign(index - current);
+    current = index;
+    renderChapter(direction, question);
+    if (opening) reader.showModal();
+    let heading = $(".steps h2");
+    if (narrow.matches && question) {
+      view.revealQuestion();
+      heading = $(".questions [aria-expanded=true]");
+    } else if (narrow.matches && estimate) {
+      const scroller = $(".reader-scroll");
+      heading = $(".practice .section-label");
+      heading.tabIndex = -1;
+      scroller.scrollTop = $(".practice").getBoundingClientRect().top - scroller.getBoundingClientRect().top;
     }
-    $(".steps h2").focus({ preventScroll: true });
+    if (opening) flyBook(pose);
+    heading?.focus({ preventScroll: true });
   }
 
   function move(direction) {
-    if (current + direction < 0 || current + direction >= lessons.length) return;
+    if (current + direction < 0 || current + direction >= guide[lang].chapters.length) return;
     current += direction;
-    renderLesson(direction);
+    renderChapter(direction);
   }
 
   async function copy(button) {
-    const area = button.closest(".practice, .quick-contact, #contact");
+    const area = button.closest(".quick-contact, #contact");
     const source = area.querySelector(button.dataset.copy);
     const status = area.querySelector(".feedback");
-    const follow = button.classList.contains("copy-follow");
     try {
       await navigator.clipboard.writeText(source.textContent);
-      if (source.matches(".wxid")) {
-        status.textContent = translate("微信号已复制", "WeChat ID copied");
-      } else if (source.matches(".qqid")) {
-        status.textContent = translate("QQ 号已复制", "QQ ID copied");
-      } else {
-        status.textContent = follow ? translate("追问已复制", "Follow-up copied") : translate("提示词已复制", "Prompt copied");
-      }
+      status.textContent = source.matches(".wxid")
+        ? translate("微信号已复制", "WeChat ID copied")
+        : translate("QQ 号已复制", "QQ ID copied");
     } catch {
       const selection = getSelection();
       const range = document.createRange();
@@ -392,9 +364,12 @@
   $("#large").addEventListener("click", toggleZoom);
   $("#zoom").addEventListener("click", toggleZoom);
   $("#prev").addEventListener("click", () => move(-1));
-  $("#next").addEventListener("click", () => current === lessons.length - 1 ? closeReader() : move(1));
+  $("#next").addEventListener("click", () => current === guide[lang].chapters.length - 1 ? closeReader() : move(1));
 
   window.addEventListener("resize", () => motion?.finish());
+  narrow.addEventListener("change", () => {
+    if (reader.open && current === 3) renderChapter();
+  });
   reduceMotion.addEventListener("change", () => motion?.finish());
   reader.addEventListener("cancel", event => {
     event.preventDefault();
@@ -411,7 +386,8 @@
     const el = event.target.closest("button, a");
     if (!el) return;
     if (el.hasAttribute("data-language")) setLanguage(translate("en", "zh"));
-    if (el.hasAttribute("data-lesson")) openLesson(Number(el.dataset.lesson));
+    if (el.hasAttribute("data-chapter")) openChapter(Number(el.dataset.chapter), { estimate: el.hasAttribute("data-estimate") });
+    if (el.hasAttribute("data-faq")) openChapter(3, { question: Number(el.dataset.faq) });
     if (el.hasAttribute("data-index")) openContents();
     if (el.hasAttribute("data-close")) dismiss(el.closest("dialog"));
     if (el.hasAttribute("data-contact")) {
@@ -437,10 +413,10 @@
   });
 
   document.addEventListener("keydown", event => {
-    if (contents.open || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (contents.open || $("#contact").open || event.altKey || event.metaKey || event.ctrlKey) return;
     if (!document.querySelector("dialog[open]") && event.key === "ArrowRight" && window.scrollY < 50) {
       event.preventDefault();
-      openLesson(0);
+      openChapter(0);
       return;
     }
     if (reader.open && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
@@ -450,7 +426,7 @@
   });
 
   spread.addEventListener("click", event => {
-    if (narrow.matches || event.target.closest("button, a") || !getSelection().isCollapsed) return;
+    if (narrow.matches || event.target.closest("button, a, input, label, .estimator, .faq-page") || !getSelection().isCollapsed) return;
     if (event.target.closest(".steps")) move(-1);
     if (event.target.closest(".practice")) move(1);
   });
